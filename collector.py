@@ -17,7 +17,7 @@ PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","20")); WORKERS=int(os.getenv("TCP_WORK
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
 MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","3")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
 XRAY=shutil.which("xray"); CURL=shutil.which("curl")
-TEST_URL="https://www.gstatic.com/generate_204"
+TEST_URL="https://www.instagram.com/"
 ACCEPTED_HTTP={"200","204","301","302"}
 
 def fetch(url,timeout=18,retries=3):
@@ -246,7 +246,7 @@ def real_test(n):
        return {"ok":False,"elapsed_ms":round((time.perf_counter()-started)*1000,2),"error":f"{type(exc).__name__}: {exc}"}
      google=request(TEST_URL)
      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
-     tests.append({"attempt":attempt,"ok":google["ok"],"elapsed_ms":google["elapsed_ms"],"http_status":google.get("http_status"),"target":"google_generate_204","google":google,"xray_log":xerr or None})
+     tests.append({"attempt":attempt,"ok":google["ok"],"elapsed_ms":google["elapsed_ms"],"http_status":google.get("http_status"),"target":"instagram.com","google":google,"xray_log":xerr or None})
    except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
    finally:
     if proc and proc.poll() is None:
@@ -258,6 +258,15 @@ def real_test(n):
  return n
 
 def flag_link(uri,flag): return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
+
+def v2rayng_link(uri,index):
+ # Emit conservative, ASCII-named URI entries for v2rayNG's subscription importer.
+ parsed=urllib.parse.urlsplit(uri)
+ query=urllib.parse.parse_qsl(parsed.query,keep_blank_values=True)
+ normalized_query=urllib.parse.urlencode(query,doseq=True,safe="/,:")
+ scheme=parsed.scheme.lower()
+ label=f"Kalaf-{scheme.upper()}-{index:02d}"
+ return urllib.parse.urlunsplit((scheme,parsed.netloc,parsed.path,normalized_query,label))
 
 def write_sub(name,links):
  plain="\n".join(links)+("\n" if links else "")
@@ -292,6 +301,8 @@ def main():
  by={"vless":[],"vmess":[]}
  for n in sorted(accepted,key=lambda x:x.get("xray_avg_ms") or 10**9): by[n["protocol"]].append(flag_link(n["uri"],n["flag"]))
  write_sub("vless-all",by["vless"]); write_sub("vmess-all",by["vmess"]); write_sub("mix-all",by["vless"]+by["vmess"])
+ compatible_links=[v2rayng_link(uri,index) for index,uri in enumerate(by["vless"]+by["vmess"],1)]
+ write_sub("v2rayng",compatible_links)
  under=[n for n in accepted if n["protocol"]=="vless" and n.get("xray_avg_ms") is not None and n["xray_avg_ms"]<300]
  write_sub("vless-under-300ms",[flag_link(n["uri"],n["flag"]) for n in sorted(under,key=lambda x:x["xray_avg_ms"])])
  country_stats={}
