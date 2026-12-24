@@ -147,7 +147,7 @@ def real_test(n):
      zarebin=request(PRIMARY_TEST_URL)
      control=request(CONTROL_TEST_URL)
      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
-     tests.append({"attempt":attempt,"ok":zarebin["ok"],"primary":"zarebin","zarebin":zarebin,"control":"gstatic_generate_204","control_result":control,"xray_log":xerr or None})
+     tests.append({"attempt":attempt,"ok":zarebin["ok"],"elapsed_ms":zarebin["elapsed_ms"],"http_status":zarebin.get("http_status"),"primary":"zarebin","zarebin":zarebin,"control":"gstatic_generate_204","control_result":control,"xray_log":xerr or None})
    except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
    finally:
     if proc and proc.poll() is None:
