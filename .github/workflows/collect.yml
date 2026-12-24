@@ -21,15 +21,38 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Xray and curl
+      - name: Install verified Xray release and curl
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update
           sudo apt-get install -y curl unzip
+          python - <<'PY'
+          import json, os, urllib.request
+          req = urllib.request.Request(
+              "https://api.github.com/repos/XTLS/Xray-core/releases/latest",
+              headers={"Accept": "application/vnd.github+json",
+                       "Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+          with urllib.request.urlopen(req, timeout=20) as response:
+              release = json.load(response)
+          asset = next((a for a in release["assets"]
+                        if a["name"] == "Xray-linux-64.zip"), None)
+          if not asset or not asset.get("digest", "").startswith("sha256:"):
+              raise SystemExit("Latest Xray release has no SHA-256 asset digest; refusing unverified binary.")
+          urllib.request.urlretrieve(asset["browser_download_url"], "/tmp/xray.zip")
+          import hashlib
+          actual = hashlib.sha256(open("/tmp/xray.zip", "rb").read()).hexdigest()
+          expected = asset["digest"].split(":", 1)[1]
+          if actual != expected:
+              raise SystemExit("Xray archive SHA-256 mismatch.")
+          print("Verified Xray", release["tag_name"], actual)
+          PY
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -o /tmp/xray.zip
           unzip -o /tmp/xray.zip xray -d "$HOME/.local/bin"
           chmod +x "$HOME/.local/bin/xray"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
       - name: Collect and test
         run: python collector.py
         env:
@@ -40,18 +63,21 @@ jobs:
           XRAY_MIN_SUCCESSES: "3"
           XRAY_TIMEOUT: "8"
       - name: Commit subscriptions and report
+        if: always()
         run: |
           if [[ -n "$(git status --porcelain sub)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add sub/
-            git commit -m "Update tested subscriptions and report"
-            git pull --rebase origin main
-            git push
+            git commit -m "Update tested subscriptions and report [skip ci]"
+            # Publish only to the branch that triggered this run. Rebasing every
+            # run onto main can conflict when collector.py is independently changed.
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "No subscription changes"
           fi
       - name: Publish tested subscriptions to Eitaa
+        if: success() && github.ref == 'refs/heads/main'
         env:
           EITAA_TOKEN: ${{ secrets.EITAA_TOKEN }}
           EITAA_CHAT_ID: ${{ secrets.EITAA_CHAT_ID }}

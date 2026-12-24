@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ConfigsHUB: collect VLESS/VMess, country-filter, TCP and real Xray checks."""
-import base64, concurrent.futures, json, os, re, shutil, socket, subprocess
+import base64, concurrent.futures, ipaddress, json, os, re, shutil, socket, subprocess
 import tempfile, time, urllib.parse, urllib.request, uuid
 from html.parser import HTMLParser
 from datetime import datetime, timezone
@@ -151,25 +151,60 @@ def parse(uri):
  host,port,out=(parse_vless(uri) if proto=="vless" else parse_vmess(uri))
  return {"uri":uri,"protocol":proto,"host":host,"port":port,"outbound":out,"id":uuid.uuid5(uuid.NAMESPACE_URL,uri.split("#",1)[0]).hex}
 
+def is_public_ip(value):
+ try:
+  return ipaddress.ip_address(value).is_global
+ except ValueError:
+  return False
+
 def tcp(node):
  t=time.perf_counter()
  try:
-  with socket.create_connection((node["host"],node["port"]),timeout=TCP_TIMEOUT): node["tcp_ok"]=True; node["tcp_ms"]=round((time.perf_counter()-t)*1000,2)
- except Exception as e: node["tcp_ok"]=False; node["tcp_ms"]=None; node["tcp_error"]=f"{type(e).__name__}: {e}"
+  # Resolve once, reject non-global destinations, and connect to the vetted IP
+  # to reduce SSRF and DNS-rebinding exposure in the collector runner.
+  infos=socket.getaddrinfo(node["host"],node["port"],type=socket.SOCK_STREAM)
+  addresses=list(dict.fromkeys(info[4][0] for info in infos))
+  public=[ip for ip in addresses if is_public_ip(ip)]
+  if not public:
+   raise ValueError("host resolves only to non-public IP addresses")
+  node["ip"]=public[0]
+  node["resolved_ips"]=public
+  with socket.create_connection((node["ip"],node["port"]),timeout=TCP_TIMEOUT):
+   node["tcp_ok"]=True
+   node["tcp_ms"]=round((time.perf_counter()-t)*1000,2)
+ except Exception as e:
+  node["tcp_ok"]=False
+  node["tcp_ms"]=None
+  node["tcp_error"]=f"{type(e).__name__}: {e}"
  return node
 
 def geo(ips):
  result={}
+ errors=[]
  for i in range(0,len(ips),100):
   batch=ips[i:i+100]
-  try:
-   data=json.dumps([{"query":ip,"fields":"query,status,countryCode"} for ip in batch]).encode()
-   req=urllib.request.Request("http://ip-api.com/batch",data=data,headers={"Content-Type":"application/json"})
-   with urllib.request.urlopen(req,timeout=20) as r: rows=json.loads(r.read())
-   for x in rows:
-    if x.get("status")=="success": result[x["query"]]=x.get("countryCode")
-  except Exception: pass
- return result
+  last_error=None
+  for attempt in range(3):
+   try:
+    data=json.dumps([{"query":ip,"fields":"status,message,countryCode,query"} for ip in batch]).encode()
+    req=urllib.request.Request("http://ip-api.com/batch",data=data,headers={"Content-Type":"application/json","User-Agent":"ConfigsHUB/1.1"})
+    with urllib.request.urlopen(req,timeout=25) as response:
+     rows=json.loads(response.read())
+    if not isinstance(rows,list) or len(rows)!=len(batch):
+     raise ValueError(f"unexpected GeoIP response shape for batch {i//100+1}")
+    for item in rows:
+     if item.get("status")=="success" and item.get("countryCode"):
+      result[item["query"]]=item["countryCode"]
+     else:
+      errors.append({"ip":item.get("query"),"message":item.get("message","country unavailable")})
+    last_error=None
+    break
+   except Exception as exc:
+    last_error=f"{type(exc).__name__}: {exc}"
+    if attempt<2: time.sleep(2**attempt)
+  if last_error:
+   errors.append({"batch":i//100+1,"ips":len(batch),"error":last_error})
+ return result,errors
 
 def free_port():
  with socket.socket() as s: s.bind(("127.0.0.1",0)); return s.getsockname()[1]
@@ -179,7 +214,11 @@ def real_test(n):
  if not XRAY or not CURL:
   n.update(xray_tests=[],xray_successes=0,xray_ok=False,xray_error="xray/curl missing"); return n
  for attempt in range(1,TESTS+1):
-  port=free_port(); cfg={"log":{"loglevel":"warning"},"inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"socks","settings":{"auth":"noauth","udp":False}}],"outbounds":[n["outbound"],{"protocol":"freedom","tag":"direct"}]}
+  port=free_port()
+  outbound=json.loads(json.dumps(n["outbound"]))
+  # Keep the URI hostname for TLS/Reality SNI, but route to the already-vetted IP.
+  outbound["settings"]["address"]=n.get("ip") or n["host"]
+  cfg={"log":{"loglevel":"warning"},"inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"socks","settings":{"auth":"noauth","udp":False}}],"outbounds":[outbound,{"protocol":"freedom","tag":"direct"}]}
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/"config.json"; path.write_text(json.dumps(cfg))
    log_path=Path(td)/"xray.log"
@@ -243,12 +282,8 @@ def main():
   try: nodes.append(parse(u))
   except Exception as e: unsupported.append({"uri":u[:180],"error":f"{type(e).__name__}: {e}"})
  with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool: nodes=list(pool.map(tcp,nodes))
- ipmap={}
- for n in nodes:
-  if n["tcp_ok"]:
-   try: n["ip"]=socket.gethostbyname(n["host"]); ipmap[n["ip"]]=1
-   except Exception as e: n["geo_error"]=str(e)
- geos=geo(list(ipmap))
+ ipmap={n["ip"]:1 for n in nodes if n.get("tcp_ok") and n.get("ip")}
+ geos,geo_errors=geo(list(ipmap))
  for n in nodes:
   n["country"]=geos.get(n.get("ip")); n["flag"]=FLAGS.get(n.get("country"))
  candidates=[n for n in nodes if n["tcp_ok"] and n["country"] in FLAGS]
@@ -271,7 +306,10 @@ def main():
  for n in nodes:
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else "fewer than 3/5 Xray checks"})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */6 * * * UTC","test_target":TEST_URL,"sources":[TG]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */3 * * * UTC","test_target":TEST_URL,"sources":[TG]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
+ # Never report a healthy-looking empty run when GeoIP failed for every public IP.
+ if ipmap and not geos:
+  raise SystemExit("GeoIP lookup failed for every candidate IP; see sub/report.json geo_errors.")
 if __name__=="__main__": main()
