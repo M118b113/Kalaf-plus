@@ -69,14 +69,15 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add sub/
-            git commit -m "Update tested subscriptions and report"
-            git pull --rebase origin main
-            git push
+            git commit -m "Update tested subscriptions and report [skip ci]"
+            # Publish only to the branch that triggered this run. Rebasing every
+            # run onto main can conflict when collector.py is independently changed.
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "No subscription changes"
           fi
       - name: Publish tested subscriptions to Eitaa
-        if: success()
+        if: success() && github.ref == 'refs/heads/main'
         env:
           EITAA_TOKEN: ${{ secrets.EITAA_TOKEN }}
           EITAA_CHAT_ID: ${{ secrets.EITAA_CHAT_ID }}
