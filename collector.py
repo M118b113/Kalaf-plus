@@ -16,7 +16,9 @@ PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","20")); WORKERS=int(os.getenv("TCP_WORK
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
 MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","3")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
 XRAY=shutil.which("xray"); CURL=shutil.which("curl")
-TEST_URL="https://www.gstatic.com/generate_204"
+PRIMARY_TEST_URL="https://zarebin.ir/"
+CONTROL_TEST_URL="https://www.gstatic.com/generate_204"
+ACCEPTED_HTTP={"200","204","301","302"}
 
 def fetch(url,timeout=18):
  req=urllib.request.Request(url,headers={"User-Agent":"ConfigsHUB/1.0"})
@@ -133,14 +135,19 @@ def real_test(n):
       xlog.flush(); xlog.seek(0); xerr=xlog.read()[-2400:]
       tests.append({"attempt":attempt,"ok":False,"xray_exit_code":proc.poll(),"xray_log":xerr or "SOCKS listener did not become ready"})
       continue
-     t=time.perf_counter()
-     cp=subprocess.run([CURL,"-sS","-o","/dev/null","-w","%{http_code}","--connect-timeout","4","--max-time",str(XRAY_TIMEOUT),"--socks5-hostname",f"127.0.0.1:{port}",TEST_URL],capture_output=True,text=True,timeout=XRAY_TIMEOUT+2)
-     ms=round((time.perf_counter()-t)*1000,2); code=cp.stdout.strip()
-     ok=cp.returncode==0 and code in {"200","204","301","302"}
+     def request(url):
+      started=time.perf_counter()
+      try:
+       result=subprocess.run([CURL,"-sS","-L","-o","/dev/null","-w","%{http_code}","--connect-timeout","4","--max-time",str(XRAY_TIMEOUT),"--socks5-hostname",f"127.0.0.1:{port}",url],capture_output=True,text=True,timeout=XRAY_TIMEOUT+2)
+       elapsed=round((time.perf_counter()-started)*1000,2)
+       status=result.stdout.strip()
+       return {"ok":result.returncode==0 and status in ACCEPTED_HTTP,"http_status":status or None,"elapsed_ms":elapsed,"curl_exit_code":result.returncode,"curl_stderr":result.stderr.strip()[:800] or None}
+      except Exception as exc:
+       return {"ok":False,"elapsed_ms":round((time.perf_counter()-started)*1000,2),"error":f"{type(exc).__name__}: {exc}"}
+     zarebin=request(PRIMARY_TEST_URL)
+     control=request(CONTROL_TEST_URL)
      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
-     tests.append({"attempt":attempt,"ok":ok,"http_status":code or None,"elapsed_ms":ms,
-                   "curl_exit_code":cp.returncode,"curl_stdout":cp.stdout.strip()[:200],
-                   "curl_stderr":cp.stderr.strip()[:800] or None,"xray_log":xerr or None})
+     tests.append({"attempt":attempt,"ok":zarebin["ok"],"primary":"zarebin","zarebin":zarebin,"control":"gstatic_generate_204","control_result":control,"xray_log":xerr or None})
    except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
    finally:
     if proc and proc.poll() is None:
@@ -204,7 +211,7 @@ def main():
  for n in nodes:
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else "fewer than 3/5 Xray checks"})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */6 * * * UTC","sources":[TG]+SOURCES,"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */6 * * * UTC","test_targets":{"primary":PRIMARY_TEST_URL,"control":CONTROL_TEST_URL},"sources":[TG]+SOURCES,"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
 if __name__=="__main__": main()
