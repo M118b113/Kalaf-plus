@@ -2,6 +2,7 @@
 """ConfigsHUB: collect VLESS/VMess, country-filter, TCP and real Xray checks."""
 import base64, concurrent.futures, json, os, re, shutil, socket, subprocess
 import tempfile, time, urllib.parse, urllib.request, uuid
+from html.parser import HTMLParser
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,19 +30,74 @@ def decode_sub(s):
  try: return base64.b64decode(re.sub(r"\s+","",s)+"="*(-len(re.sub(r"\s+","",s))%4)).decode("utf-8","replace")
  except Exception: return s
 
+class TelegramPostParser(HTMLParser):
+ def __init__(self):
+  super().__init__(convert_charrefs=True)
+  self.posts=[]; self.current=None; self.text_depth=0
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs); classes=a.get("class","").split()
+  if tag=="div" and "tgme_widget_message" in classes and a.get("data-post","").startswith("persianvpnhub/"):
+   if self.current is not None: self.posts.append(self.current)
+   self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
+  if self.current is None: return
+  if self.text_depth:
+   self.text_depth+=1
+   href=a.get("href","")
+   if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
+  elif tag=="div" and "tgme_widget_message_text" in classes:
+   self.text_depth=1
+   href=a.get("href","")
+   if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
+ def handle_endtag(self,tag):
+  if self.text_depth:
+   self.text_depth-=1
+   if self.text_depth==0 and self.current is not None:
+    self.current["parts"].append("\\n")
+ def handle_data(self,data):
+  if self.text_depth and self.current is not None: self.current["parts"].append(data)
+ def close(self):
+  super().close()
+  if self.current is not None:
+   self.posts.append(self.current); self.current=None
+
 def telegram():
- out=[]; errs=[]; before=None
+ out=[]; errs=[]; seen=set(); before=None; page_stats=[]; previous_min=None
  for i in range(PAGES):
-  url=TG+(f"?before={before}" if before else "")
-  try: html=fetch(url)
-  except Exception as e: errs.append(f"telegram page {i+1}: {e}"); break
-  out += re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",html)
-  ids=re.findall(r'data-post="persianvpnhub/(\d+)"',html)
-  if not ids: break
-  nxt=min(map(int,ids))
-  if nxt==before: break
-  before=nxt
- return out,errs
+  url=TG+(f"?before={before}" if before is not None else "")
+  try:
+   page=fetch(url)
+   parser=TelegramPostParser(); parser.feed(page); parser.close()
+  except Exception as e:
+   errs.append(f"telegram page {i+1}: {type(e).__name__}: {e}"); break
+  posts=parser.posts
+  ids=[p["id"] for p in posts]
+  if not ids:
+   page_stats.append({"page":i+1,"before":before,"posts":0,"links":0,"stop":"no_public_posts"})
+   break
+  page_links=0
+  for post in posts:
+   text="".join(post["parts"])
+   candidates=post["parts"]+[text]
+   for part in candidates:
+    for match in re.findall(r"(?i)(?:vless|vmess)://[^\\s<>\"']+",part):
+     uri=urllib.parse.unquote(match.strip().strip("`'\\\"<>()[]{}.,;"))
+     if not re.match(r"(?i)^(vless|vmess)://",uri): continue
+     if "pages.dev" in uri.lower() or "workers.dev" in uri.lower(): continue
+     key=uri.split("#",1)[0]
+     if key not in seen:
+      seen.add(key); out.append(uri); page_links+=1
+  page_min=min(ids)
+  page_stats.append({"page":i+1,"before":before,"posts":len(posts),"min_post_id":page_min,"max_post_id":max(ids),"unique_links":page_links})
+  if previous_min is not None and page_min>=previous_min:
+   errs.append(f"telegram pagination did not move backwards on page {i+1}: {page_min} >= {previous_min}")
+   break
+  previous_min=page_min
+  if len(posts)<5: break
+  if before==page_min: break
+  before=page_min
+ stats={"pages_fetched":len(page_stats),"posts_seen":sum(x["posts"] for x in page_stats),"unique_links":len(out),"vless_links":sum(x.lower().startswith("vless://") for x in out),"vmess_links":sum(x.lower().startswith("vmess://") for x in out),"page_limit":PAGES,"page_details":page_stats}
+ if len(page_stats)>=PAGES: stats["page_limit_reached"]=True
+ return out,errs,stats
 
 def clean_uri(s):
  s=s.strip().strip("`'\"<>()[]{}.,;")
@@ -165,7 +221,7 @@ def write_sub(name,links):
 
 def main():
  started=time.time(); errors=[]; raw=[]
- a,e=telegram(); raw+=a; errors+=e
+ telegram_links,telegram_errors,telegram_stats=telegram(); raw+=telegram_links; errors+=telegram_errors
  for url in SOURCES:
   try: raw+=decode_sub(fetch(url)).splitlines()
   except Exception as ex: errors.append(f"{url}: {type(ex).__name__}: {ex}")
@@ -209,7 +265,7 @@ def main():
  for n in nodes:
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else "fewer than 3/5 Xray checks"})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */6 * * * UTC","test_target":TEST_URL,"sources":[TG]+SOURCES,"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */6 * * * UTC","test_target":TEST_URL,"sources":[TG]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
 if __name__=="__main__": main()
