@@ -51,3 +51,49 @@ jobs:
           else
             echo "No subscription changes"
           fi
+      - name: Publish tested subscriptions to Eitaa
+        env:
+          EITAA_TOKEN: ${{ secrets.EITAA_TOKEN }}
+          EITAA_CHAT_ID: ${{ secrets.EITAA_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, urllib.parse, urllib.request
+          token = os.environ.get("EITAA_TOKEN", "").strip()
+          chat_id = os.environ.get("EITAA_CHAT_ID", "").strip()
+          if not token or not chat_id:
+              print("Eitaa notification skipped: add EITAA_TOKEN and EITAA_CHAT_ID repository secrets.")
+              sys.exit(0)
+          with open("sub/report.json", encoding="utf-8") as f:
+              report = json.load(f)
+          totals = report.get("totals", {})
+          countries = report.get("country_stats", {})
+          de = countries.get("DE", {})
+          tr = countries.get("TR", {})
+          base = "https://raw.githubusercontent.com/M118b113/Kalaf-plus/main/sub/"
+          message = (
+              "✅ نتیجه تست جدید ConfigsHUB\n"
+              f"🕒 زمان: {report.get('generated_at', 'نامشخص')}\n"
+              f"🔎 کانفیگ سالم: {totals.get('accepted', 0)}\n"
+              f"🇩🇪 آلمان: {de.get('vless', 0) + de.get('vmess', 0)} "
+              f"(VLESS {de.get('vless', 0)} / VMess {de.get('vmess', 0)})\n"
+              f"🇹🇷 ترکیه: {tr.get('vless', 0) + tr.get('vmess', 0)} "
+              f"(VLESS {tr.get('vless', 0)} / VMess {tr.get('vmess', 0)})\n\n"
+              f"🌐 ساب کامل: {base}mix-all.txt\n"
+              f"🇩🇪 VLESS: {base}vless-de.txt\n"
+              f"🇩🇪 VMess: {base}vmess-de.txt\n"
+              f"🇹🇷 VLESS: {base}vless-tr.txt\n"
+              f"📊 گزارش: https://github.com/M118b113/Kalaf-plus/blob/main/sub/report.json"
+          )
+          data = urllib.parse.urlencode({"chat_id": chat_id, "text": message}).encode()
+          request = urllib.request.Request(
+              f"https://eitaayar.ir/api/{token}/sendMessage",
+              data=data,
+              headers={"Content-Type": "application/x-www-form-urlencoded"},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=25) as response:
+              result = json.loads(response.read().decode("utf-8"))
+          if not result.get("ok", result.get("status") == "success"):
+              raise RuntimeError("Eitaa API rejected the message: " + str(result)[:500])
+          print("Eitaa subscription links published successfully.")
+          PY
