@@ -178,7 +178,7 @@ def main():
  for n in nodes:
   n["country"]=geos.get(n.get("ip")); n["flag"]=FLAGS.get(n.get("country"))
  candidates=[n for n in nodes if n["tcp_ok"] and n["country"] in FLAGS]
- tested=[real_test(n) for n in candidates]
+ with concurrent.futures.ThreadPoolExecutor(max_workers=min(16,max(1,len(candidates)))) as pool: tested=list(pool.map(real_test,candidates))
  accepted=[n for n in tested if n.get("xray_ok")]
  by={"vless":[],"vmess":[]}
  for n in sorted(accepted,key=lambda x:x.get("xray_avg_ms") or 10**9): by[n["protocol"]].append(flag_link(n["uri"],n["flag"]))
