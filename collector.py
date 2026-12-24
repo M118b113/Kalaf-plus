@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""ConfigsHUB: collect VLESS/VMess, country-filter, TCP and real Xray checks."""
+import base64, concurrent.futures, json, os, re, shutil, socket, subprocess
+import tempfile, time, urllib.parse, urllib.request, uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+OUT=Path("sub"); OUT.mkdir(exist_ok=True)
+TG="https://t.me/s/persianvpnhub"
+SOURCES=[
+ "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
+ "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
+ "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt"]
+FLAGS={"IR":"🇮🇷","DE":"🇩🇪","NL":"🇳🇱","TR":"🇹🇷"}
+PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","20")); WORKERS=int(os.getenv("TCP_WORKERS","100"))
+TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
+MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","3")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
+XRAY=shutil.which("xray"); CURL=shutil.which("curl")
+TEST_URL="https://www.gstatic.com/generate_204"
+
+def fetch(url,timeout=18):
+ req=urllib.request.Request(url,headers={"User-Agent":"ConfigsHUB/1.0"})
+ with urllib.request.urlopen(req,timeout=timeout) as r: return r.read().decode("utf-8","replace")
+
+def decode_sub(s):
+ s=s.strip()
+ if re.search(r"(?i)(vless|vmess)://",s): return s
+ try: return base64.b64decode(re.sub(r"\s+","",s)+"="*(-len(re.sub(r"\s+","",s))%4)).decode("utf-8","replace")
+ except Exception: return s
+
+def telegram():
+ out=[]; errs=[]; before=None
+ for i in range(PAGES):
+  url=TG+(f"?before={before}" if before else "")
+  try: html=fetch(url)
+  except Exception as e: errs.append(f"telegram page {i+1}: {e}"); break
+  out += re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",html)
+  ids=re.findall(r'data-post="persianvpnhub/(\d+)"',html)
+  if not ids: break
+  nxt=min(map(int,ids))
+  if nxt==before: break
+  before=nxt
+ return out,errs
+
+def clean_uri(s):
+ s=s.strip().strip("`'\"<>()[]{}.,;")
+ if not re.match(r"(?i)^(vless|vmess)://",s): return None
+ if "pages.dev" in s.lower() or "workers.dev" in s.lower(): return None
+ return s
+
+def parse_vless(uri):
+ p=urllib.parse.urlsplit(uri); q=urllib.parse.parse_qs(p.query)
+ host=p.hostname; port=p.port
+ if not host or not port or not p.username: raise ValueError("invalid VLESS URI")
+ net=q.get("type",["tcp"])[0]; sec=q.get("security",["none"])[0]
+ stream={"network":net}
+ if sec=="tls":
+  stream.update(security="tls",tlsSettings={"serverName":q.get("sni",[host])[0],"fingerprint":q.get("fp",["chrome"])[0]})
+ elif sec=="reality":
+  stream.update(security="reality",realitySettings={"serverName":q.get("sni",[host])[0],"fingerprint":q.get("fp",["chrome"])[0],"publicKey":q.get("pbk",[""])[0],"shortId":q.get("sid",[""])[0],"spiderX":q.get("spx",["/"])[0]})
+ if net=="ws": stream["wsSettings"]={"path":q.get("path",["/"])[0],"headers":{"Host":q.get("host",[host])[0]}}
+ elif net=="grpc": stream["grpcSettings"]={"serviceName":q.get("serviceName",q.get("service_name",[""]))[0]}
+ elif net=="httpupgrade": stream["httpupgradeSettings"]={"path":q.get("path",["/"])[0],"host":q.get("host",[host])[0]}
+ outbound={"protocol":"vless","settings":{"vnext":[{"address":host,"port":port,"users":[{"id":p.username,"encryption":q.get("encryption",["none"])[0],"flow":q.get("flow",[""])[0]}]}]},"streamSettings":stream}
+ return host,port,outbound
+
+def parse_vmess(uri):
+ raw=uri.split("://",1)[1].split("#",1)[0]; raw += "="*(-len(raw)%4)
+ o=json.loads(base64.b64decode(raw)); host=o.get("add"); port=int(o.get("port",0))
+ if not host or not port: raise ValueError("invalid VMess host/port")
+ net=o.get("net","tcp"); stream={"network":net}
+ if o.get("tls"):
+  stream.update(security="tls",tlsSettings={"serverName":o.get("sni") or o.get("host") or host})
+ if net=="ws": stream["wsSettings"]={"path":o.get("path","/"),"headers":{"Host":o.get("host",host)}}
+ elif net=="grpc": stream["grpcSettings"]={"serviceName":o.get("path","")}
+ outbound={"protocol":"vmess","settings":{"vnext":[{"address":host,"port":port,"users":[{"id":o.get("id"),"alterId":int(o.get("aid",0)),"security":o.get("scy","auto")}]}]},"streamSettings":stream}
+ return host,port,outbound
+
+def parse(uri):
+ proto=uri.split(":",1)[0].lower()
+ host,port,out=(parse_vless(uri) if proto=="vless" else parse_vmess(uri))
+ return {"uri":uri,"protocol":proto,"host":host,"port":port,"outbound":out,"id":uuid.uuid5(uuid.NAMESPACE_URL,uri.split("#",1)[0]).hex}
+
+def tcp(node):
+ t=time.perf_counter()
+ try:
+  with socket.create_connection((node["host"],node["port"]),timeout=TCP_TIMEOUT): node["tcp_ok"]=True; node["tcp_ms"]=round((time.perf_counter()-t)*1000,2)
+ except Exception as e: node["tcp_ok"]=False; node["tcp_ms"]=None; node["tcp_error"]=f"{type(e).__name__}: {e}"
+ return node
+
+def geo(ips):
+ result={}
+ for i in range(0,len(ips),100):
+  batch=ips[i:i+100]
+  try:
+   data=json.dumps([{"query":ip,"fields":"query,status,countryCode"} for ip in batch]).encode()
+   req=urllib.request.Request("http://ip-api.com/batch",data=data,headers={"Content-Type":"application/json"})
+   with urllib.request.urlopen(req,timeout=20) as r: rows=json.loads(r.read())
+   for x in rows:
+    if x.get("status")=="success": result[x["query"]]=x.get("countryCode")
+  except Exception: pass
+ return result
+
+def free_port():
+ with socket.socket() as s: s.bind(("127.0.0.1",0)); return s.getsockname()[1]
+
+def real_test(n):
+ tests=[]
+ if not XRAY or not CURL:
+  n.update(xray_tests=[],xray_successes=0,xray_ok=False,xray_error="xray/curl missing"); return n
+ for attempt in range(1,TESTS+1):
+  port=free_port(); cfg={"log":{"loglevel":"warning"},"inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"socks","settings":{"auth":"noauth","udp":False}}],"outbounds":[n["outbound"],{"protocol":"freedom","tag":"direct"}]}
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/"config.json"; path.write_text(json.dumps(cfg))
+   proc=None
+   try:
+    proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    ready=False; deadline=time.time()+3
+    while time.time()<deadline and proc.poll() is None:
+     try:
+      with socket.create_connection(("127.0.0.1",port),timeout=.15): ready=True; break
+     except OSError: time.sleep(.08)
+    if not ready:
+     err=proc.stderr.read(800).decode("utf-8","replace") if proc.poll() is not None else "SOCKS listener not ready"
+     tests.append({"attempt":attempt,"ok":False,"error":err}); continue
+    t=time.perf_counter()
+    cp=subprocess.run([CURL,"-sS","-o","/dev/null","-w","%{http_code}","--max-time",str(XRAY_TIMEOUT),"--socks5-hostname",f"127.0.0.1:{port}",TEST_URL],capture_output=True,text=True,timeout=XRAY_TIMEOUT+2)
+    ms=round((time.perf_counter()-t)*1000,2); code=cp.stdout.strip()
+    ok=cp.returncode==0 and code in {"200","204","301","302"}
+    tests.append({"attempt":attempt,"ok":ok,"http_status":code or None,"elapsed_ms":ms,"error":None if ok else cp.stderr.strip()[:400]})
+   except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
+   finally:
+    if proc and proc.poll() is None:
+     proc.terminate()
+     try: proc.wait(timeout=1)
+     except subprocess.TimeoutExpired: proc.kill()
+ good=[x for x in tests if x["ok"]]
+ n.update(xray_tests=tests,xray_successes=len(good),xray_ok=len(good)>=MIN_OK,xray_avg_ms=round(sum(x["elapsed_ms"] for x in good)/len(good),2) if good else None)
+ return n
+
+def flag_link(uri,flag): return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
+
+def write_sub(name,links):
+ plain="\n".join(links)+("\n" if links else "")
+ (OUT/f"{name}-plain.txt").write_text(plain)
+ (OUT/f"{name}.txt").write_text(base64.b64encode(plain.encode()).decode())
+
+def main():
+ started=time.time(); errors=[]; raw=[]
+ a,e=telegram(); raw+=a; errors+=e
+ for url in SOURCES:
+  try: raw+=decode_sub(fetch(url)).splitlines()
+  except Exception as ex: errors.append(f"{url}: {type(ex).__name__}: {ex}")
+ unique=[]; seen=set(); dup=0
+ for line in raw:
+  u=clean_uri(line)
+  if not u: continue
+  key=u.split("#",1)[0]
+  if key in seen: dup+=1; continue
+  seen.add(key); unique.append(u)
+ nodes=[]; unsupported=[]
+ for u in unique:
+  try: nodes.append(parse(u))
+  except Exception as e: unsupported.append({"uri":u[:180],"error":f"{type(e).__name__}: {e}"})
+ with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool: nodes=list(pool.map(tcp,nodes))
+ ipmap={}
+ for n in nodes:
+  if n["tcp_ok"]:
+   try: n["ip"]=socket.gethostbyname(n["host"]); ipmap[n["ip"]]=1
+   except Exception as e: n["geo_error"]=str(e)
+ geos=geo(list(ipmap))
+ for n in nodes:
+  n["country"]=geos.get(n.get("ip")); n["flag"]=FLAGS.get(n.get("country"))
+ candidates=[n for n in nodes if n["tcp_ok"] and n["country"] in FLAGS]
+ tested=[real_test(n) for n in candidates]
+ accepted=[n for n in tested if n.get("xray_ok")]
+ by={"vless":[],"vmess":[]}
+ for n in sorted(accepted,key=lambda x:x.get("xray_avg_ms") or 10**9): by[n["protocol"]].append(flag_link(n["uri"],n["flag"]))
+ write_sub("vless-all",by["vless"]); write_sub("vmess-all",by["vmess"]); write_sub("mix-all",by["vless"]+by["vmess"])
+ under=[n for n in accepted if n["protocol"]=="vless" and n.get("xray_avg_ms") is not None and n["xray_avg_ms"]<300]
+ write_sub("vless-under-300ms",[flag_link(n["uri"],n["flag"]) for n in sorted(under,key=lambda x:x["xray_avg_ms"])])
+ country_stats={}
+ for cc,flag in FLAGS.items():
+  country_stats[cc]={}
+  for proto in ("vless","vmess"):
+   selected=[n for n in accepted if n["country"]==cc and n["protocol"]==proto]
+   country_stats[cc][proto]=len(selected)
+   write_sub(f"{proto}-{cc.lower()}",[flag_link(n["uri"],flag) for n in selected])
+ (OUT/"unsupported.json").write_text(json.dumps(unsupported,ensure_ascii=False,indent=2))
+ details=[]
+ for n in nodes:
+  details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else "fewer than 3/5 Xray checks"})
+ successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */6 * * * UTC","sources":[TG]+SOURCES,"policy":{"countries":list(FLAGS),"xray_attempts":TESTS,"minimum_successes":MIN_OK,"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"nodes":details}
+ (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+ print(json.dumps(report["totals"]))
+if __name__=="__main__": main()
