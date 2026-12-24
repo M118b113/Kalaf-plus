@@ -25,6 +25,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y curl unzip
+          mkdir -p "$HOME/.local/bin"
           curl -fsSL https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -o /tmp/xray.zip
           unzip -o /tmp/xray.zip xray -d "$HOME/.local/bin"
           chmod +x "$HOME/.local/bin/xray"
