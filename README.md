@@ -4,7 +4,7 @@ A subscription collector for VLESS and VMess. Sources: PersianVPNHub Telegram pr
 
 ## Checks
 1. TCP connect (4s timeout, 100 workers).
-2. Up to five real Xray proxy checks against https://www.gstatic.com/generate_204 (8s each). A node is accepted only with at least 3 successful checks.
+2. Up to five real Xray proxy checks against https://www.instagram.com/ (8s each). A node is accepted only with at least 3 successful checks.
 3. `vless-under-300ms.txt` contains accepted VLESS nodes whose mean successful end-to-end runner check is strictly below 300ms.
 
 Remarks in the standard feeds are replaced with country flags. Subscription files are Base64; matching `*-plain.txt` files are plain URI lists. For v2rayNG, use `sub/v2rayng.txt` (Base64) or `sub/v2rayng-plain.txt` (plain URI list); this feed uses simple ASCII profile names and normalized URI query strings. `sub/report.json` records per-node TCP/Xray timings, HTTP statuses, errors, country, and acceptance reason.
