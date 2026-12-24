@@ -112,22 +112,28 @@ def real_test(n):
   port=free_port(); cfg={"log":{"loglevel":"warning"},"inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"socks","settings":{"auth":"noauth","udp":False}}],"outbounds":[n["outbound"],{"protocol":"freedom","tag":"direct"}]}
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/"config.json"; path.write_text(json.dumps(cfg))
+   log_path=Path(td)/"xray.log"
    proc=None
    try:
-    proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-    ready=False; deadline=time.time()+3
-    while time.time()<deadline and proc.poll() is None:
-     try:
-      with socket.create_connection(("127.0.0.1",port),timeout=.15): ready=True; break
-     except OSError: time.sleep(.08)
-    if not ready:
-     err=proc.stderr.read(800).decode("utf-8","replace") if proc.poll() is not None else "SOCKS listener not ready"
-     tests.append({"attempt":attempt,"ok":False,"error":err}); continue
-    t=time.perf_counter()
-    cp=subprocess.run([CURL,"-sS","-o","/dev/null","-w","%{http_code}","--max-time",str(XRAY_TIMEOUT),"--socks5-hostname",f"127.0.0.1:{port}",TEST_URL],capture_output=True,text=True,timeout=XRAY_TIMEOUT+2)
-    ms=round((time.perf_counter()-t)*1000,2); code=cp.stdout.strip()
-    ok=cp.returncode==0 and code in {"200","204","301","302"}
-    tests.append({"attempt":attempt,"ok":ok,"http_status":code or None,"elapsed_ms":ms,"error":None if ok else cp.stderr.strip()[:400]})
+    with log_path.open("w+",encoding="utf-8") as xlog:
+     proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=subprocess.DEVNULL,stderr=xlog)
+     ready=False; deadline=time.time()+3
+     while time.time()<deadline and proc.poll() is None:
+      try:
+       with socket.create_connection(("127.0.0.1",port),timeout=.15): ready=True; break
+      except OSError: time.sleep(.08)
+     if not ready:
+      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
+      tests.append({"attempt":attempt,"ok":False,"xray_exit_code":proc.poll(),"xray_log":xerr or "SOCKS listener did not become ready"})
+      continue
+     t=time.perf_counter()
+     cp=subprocess.run([CURL,"-sS","-o","/dev/null","-w","%{http_code}","--connect-timeout","4","--max-time",str(XRAY_TIMEOUT),"--socks5-hostname",f"127.0.0.1:{port}",TEST_URL],capture_output=True,text=True,timeout=XRAY_TIMEOUT+2)
+     ms=round((time.perf_counter()-t)*1000,2); code=cp.stdout.strip()
+     ok=cp.returncode==0 and code in {"200","204","301","302"}
+     xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
+     tests.append({"attempt":attempt,"ok":ok,"http_status":code or None,"elapsed_ms":ms,
+                   "curl_exit_code":cp.returncode,"curl_stdout":cp.stdout.strip()[:200],
+                   "curl_stderr":cp.stderr.strip()[:800] or None,"xray_log":xerr or None})
    except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
    finally:
     if proc and proc.poll() is None:
