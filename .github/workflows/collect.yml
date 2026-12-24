@@ -1,0 +1,47 @@
+name: Collect and test subscriptions
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: subscription-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Xray and curl
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl unzip
+          curl -fsSL https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -o /tmp/xray.zip
+          unzip -o /tmp/xray.zip xray -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/xray"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Collect and test
+        run: python collector.py
+        env:
+          MAX_TELEGRAM_PAGES: "20"
+          TCP_WORKERS: "100"
+          TCP_TIMEOUT: "4"
+          XRAY_TESTS: "5"
+          XRAY_MIN_SUCCESSES: "3"
+          XRAY_TIMEOUT: "8"
+      - name: Commit subscriptions and report
+        run: |
+          if [[ -n "$(git status --porcelain sub)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sub/
+            git commit -m "Update tested subscriptions and report"
+            git push
+          else
+            echo "No subscription changes"
+          fi
