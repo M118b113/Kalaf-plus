@@ -61,7 +61,14 @@ def parse_vless(uri):
  if net=="ws": stream["wsSettings"]={"path":q.get("path",["/"])[0],"headers":{"Host":q.get("host",[host])[0]}}
  elif net=="grpc": stream["grpcSettings"]={"serviceName":q.get("serviceName",q.get("service_name",[""]))[0]}
  elif net=="httpupgrade": stream["httpupgradeSettings"]={"path":q.get("path",["/"])[0],"host":q.get("host",[host])[0]}
- outbound={"protocol":"vless","settings":{"vnext":[{"address":host,"port":port,"users":[{"id":p.username,"encryption":q.get("encryption",["none"])[0],"flow":q.get("flow",[""])[0]}]}]},"streamSettings":stream}
+ settings={"address":host,"port":port,"id":p.username,"encryption":q.get("encryption",["none"])[0]}
+ flow=q.get("flow",[""])[0]
+ if flow: settings["flow"]=flow
+ if sec=="reality":
+  public_key=q.get("pbk",q.get("password",[""]))[0]
+  if public_key: stream["realitySettings"]["password"]=public_key
+  stream["realitySettings"].pop("publicKey",None)
+ outbound={"protocol":"vless","settings":settings,"streamSettings":stream}
  return host,port,outbound
 
 def parse_vmess(uri):
@@ -73,7 +80,7 @@ def parse_vmess(uri):
   stream.update(security="tls",tlsSettings={"serverName":o.get("sni") or o.get("host") or host})
  if net=="ws": stream["wsSettings"]={"path":o.get("path","/"),"headers":{"Host":o.get("host",host)}}
  elif net=="grpc": stream["grpcSettings"]={"serviceName":o.get("path","")}
- outbound={"protocol":"vmess","settings":{"vnext":[{"address":host,"port":port,"users":[{"id":o.get("id"),"alterId":int(o.get("aid",0)),"security":o.get("scy","auto")}]}]},"streamSettings":stream}
+ outbound={"protocol":"vmess","settings":{"address":host,"port":port,"id":o.get("id"),"security":o.get("scy","auto")},"streamSettings":stream}
  return host,port,outbound
 
 def parse(uri):
