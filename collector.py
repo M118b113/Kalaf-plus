@@ -301,6 +301,8 @@ def main():
  by={"vless":[],"vmess":[]}
  for n in sorted(accepted,key=lambda x:x.get("xray_avg_ms") or 10**9): by[n["protocol"]].append(flag_link(n["uri"],n["flag"]))
  write_sub("vless-all",by["vless"]); write_sub("vmess-all",by["vmess"]); write_sub("mix-all",by["vless"]+by["vmess"])
+ compatible_links=[v2rayng_link(uri,index) for index,uri in enumerate(by["vless"]+by["vmess"],1)]
+ write_sub("v2rayng",compatible_links)
  under=[n for n in accepted if n["protocol"]=="vless" and n.get("xray_avg_ms") is not None and n["xray_avg_ms"]<300]
  write_sub("vless-under-300ms",[flag_link(n["uri"],n["flag"]) for n in sorted(under,key=lambda x:x["xray_avg_ms"])])
  country_stats={}
