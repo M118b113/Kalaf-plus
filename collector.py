@@ -20,9 +20,16 @@ XRAY=shutil.which("xray"); CURL=shutil.which("curl")
 TEST_URL="https://www.gstatic.com/generate_204"
 ACCEPTED_HTTP={"200","204","301","302"}
 
-def fetch(url,timeout=18):
- req=urllib.request.Request(url,headers={"User-Agent":"ConfigsHUB/1.0"})
- with urllib.request.urlopen(req,timeout=timeout) as r: return r.read().decode("utf-8","replace")
+def fetch(url,timeout=18,retries=3):
+ last=None
+ for attempt in range(retries):
+  try:
+   req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; ConfigsHUB/1.0; +https://github.com/M118b113/Kalaf-plus)"})
+   with urllib.request.urlopen(req,timeout=timeout) as r: return r.read().decode("utf-8","replace")
+  except Exception as e:
+   last=e
+   if attempt+1<retries: time.sleep(2**attempt)
+ raise last
 
 def decode_sub(s):
  s=s.strip()
@@ -79,7 +86,7 @@ def telegram():
    text="".join(post["parts"])
    candidates=post["parts"]+[text]
    for part in candidates:
-    for match in re.findall(r"(?i)(?:vless|vmess)://[^\\s<>\"']+",part):
+    for match in re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",part):
      uri=urllib.parse.unquote(match.strip().strip("`'\\\"<>()[]{}.,;"))
      if not re.match(r"(?i)^(vless|vmess)://",uri): continue
      if "pages.dev" in uri.lower() or "workers.dev" in uri.lower(): continue
