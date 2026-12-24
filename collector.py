@@ -41,7 +41,7 @@ class TelegramPostParser(HTMLParser):
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
   if self.text_depth:
-   self.text_depth+=1
+   if tag not in {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}: self.text_depth+=1
    href=a.get("href","")
    if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
   elif tag=="div" and "tgme_widget_message_text" in classes:
@@ -92,7 +92,6 @@ def telegram():
    errs.append(f"telegram pagination did not move backwards on page {i+1}: {page_min} >= {previous_min}")
    break
   previous_min=page_min
-  if len(posts)<5: break
   if before==page_min: break
   before=page_min
  stats={"pages_fetched":len(page_stats),"posts_seen":sum(x["posts"] for x in page_stats),"unique_links":len(out),"vless_links":sum(x.lower().startswith("vless://") for x in out),"vmess_links":sum(x.lower().startswith("vmess://") for x in out),"page_limit":PAGES,"page_details":page_stats}
