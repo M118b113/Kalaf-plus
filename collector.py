@@ -259,6 +259,15 @@ def real_test(n):
 
 def flag_link(uri,flag): return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
 
+def v2rayng_link(uri,index):
+ # Emit conservative, ASCII-named URI entries for v2rayNG's subscription importer.
+ parsed=urllib.parse.urlsplit(uri)
+ query=urllib.parse.parse_qsl(parsed.query,keep_blank_values=True)
+ normalized_query=urllib.parse.urlencode(query,doseq=True,safe="/,:")
+ scheme=parsed.scheme.lower()
+ label=f"Kalaf-{scheme.upper()}-{index:02d}"
+ return urllib.parse.urlunsplit((scheme,parsed.netloc,parsed.path,normalized_query,label))
+
 def write_sub(name,links):
  plain="\n".join(links)+("\n" if links else "")
  (OUT/f"{name}-plain.txt").write_text(plain)
