@@ -1,5 +1,9 @@
 name: Collect and test subscriptions
 on:
+  push:
+    paths:
+      - "collector.py"
+      - ".github/workflows/collect.yml"
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
