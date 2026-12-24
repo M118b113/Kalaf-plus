@@ -33,7 +33,7 @@ jobs:
       - name: Collect and test
         run: python collector.py
         env:
-          MAX_TELEGRAM_PAGES: "20"
+          MAX_TELEGRAM_PAGES: "50"
           TCP_WORKERS: "100"
           TCP_TIMEOUT: "4"
           XRAY_TESTS: "5"
