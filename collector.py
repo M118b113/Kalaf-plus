@@ -116,14 +116,14 @@ def real_test(n):
    proc=None
    try:
     with log_path.open("w+",encoding="utf-8") as xlog:
-     proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=subprocess.DEVNULL,stderr=xlog)
+     proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=xlog,stderr=subprocess.STDOUT)
      ready=False; deadline=time.time()+3
      while time.time()<deadline and proc.poll() is None:
       try:
        with socket.create_connection(("127.0.0.1",port),timeout=.15): ready=True; break
       except OSError: time.sleep(.08)
      if not ready:
-      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
+      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-2400:]
       tests.append({"attempt":attempt,"ok":False,"xray_exit_code":proc.poll(),"xray_log":xerr or "SOCKS listener did not become ready"})
       continue
      t=time.perf_counter()
