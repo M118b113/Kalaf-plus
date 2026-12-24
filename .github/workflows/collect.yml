@@ -11,7 +11,7 @@ permissions:
   contents: write
 concurrency:
   group: subscription-collector
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
