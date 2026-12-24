@@ -17,7 +17,7 @@ PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","20")); WORKERS=int(os.getenv("TCP_WORK
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
 MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","3")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
 XRAY=shutil.which("xray"); CURL=shutil.which("curl")
-TEST_URL="https://www.gstatic.com/generate_204"
+TEST_URL="https://www.instagram.com/"
 ACCEPTED_HTTP={"200","204","301","302"}
 
 def fetch(url,timeout=18,retries=3):
@@ -246,7 +246,7 @@ def real_test(n):
        return {"ok":False,"elapsed_ms":round((time.perf_counter()-started)*1000,2),"error":f"{type(exc).__name__}: {exc}"}
      google=request(TEST_URL)
      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
-     tests.append({"attempt":attempt,"ok":google["ok"],"elapsed_ms":google["elapsed_ms"],"http_status":google.get("http_status"),"target":"google_generate_204","google":google,"xray_log":xerr or None})
+     tests.append({"attempt":attempt,"ok":google["ok"],"elapsed_ms":google["elapsed_ms"],"http_status":google.get("http_status"),"target":"instagram.com","google":google,"xray_log":xerr or None})
    except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
    finally:
     if proc and proc.poll() is None:
