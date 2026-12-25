@@ -192,29 +192,68 @@ def tcp(node):
 def geo(ips):
  result={}
  errors=[]
+ # Primary: Country.is supports unauthenticated POST batches of up to 100 IPs.
+ # Fallback: ip-api batch for any IPs missing from the primary response.
  for i in range(0,len(ips),100):
   batch=ips[i:i+100]
+  unresolved=list(batch)
   last_error=None
   for attempt in range(3):
    try:
-    data=json.dumps([{"query":ip,"fields":"status,message,countryCode,query"} for ip in batch]).encode()
-    req=urllib.request.Request("http://ip-api.com/batch",data=data,headers={"Content-Type":"application/json","User-Agent":"ConfigsHUB/1.1"})
-    with urllib.request.urlopen(req,timeout=25) as response:
+    data=json.dumps(batch).encode()
+    req=urllib.request.Request(
+     "https://api.country.is/",
+     data=data,
+     headers={"Content-Type":"application/json","Accept":"application/json","User-Agent":"ConfigsHUB/1.2"},
+     method="POST")
+    with urllib.request.urlopen(req,timeout=18) as response:
      rows=json.loads(response.read())
-    if not isinstance(rows,list) or len(rows)!=len(batch):
-     raise ValueError(f"unexpected GeoIP response shape for batch {i//100+1}")
+    if not isinstance(rows,list):
+     raise ValueError(f"unexpected Country.is response shape for batch {i//100+1}")
+    seen=set()
     for item in rows:
-     if item.get("status")=="success" and item.get("countryCode"):
-      result[item["query"]]=item["countryCode"]
-     else:
-      errors.append({"ip":item.get("query"),"message":item.get("message","country unavailable")})
+     ip=item.get("ip")
+     country=item.get("country")
+     if ip in batch and country:
+      result[ip]=country
+      seen.add(ip)
+    unresolved=[ip for ip in batch if ip not in seen]
     last_error=None
     break
    except Exception as exc:
     last_error=f"{type(exc).__name__}: {exc}"
     if attempt<2: time.sleep(2**attempt)
   if last_error:
-   errors.append({"batch":i//100+1,"ips":len(batch),"error":last_error})
+   errors.append({"batch":i//100+1,"provider":"country.is","ips":len(batch),"error":last_error})
+  # Retry only unresolved addresses with the previous provider.
+  if unresolved:
+   fallback_error=None
+   for attempt in range(2):
+    try:
+     data=json.dumps([{"query":ip,"fields":"status,message,countryCode,query"} for ip in unresolved]).encode()
+     req=urllib.request.Request(
+      "http://ip-api.com/batch",data=data,
+      headers={"Content-Type":"application/json","User-Agent":"ConfigsHUB/1.2"})
+     with urllib.request.urlopen(req,timeout=20) as response:
+      rows=json.loads(response.read())
+     if not isinstance(rows,list):
+      raise ValueError(f"unexpected ip-api response shape for batch {i//100+1}")
+     seen=set()
+     for item in rows:
+      ip=item.get("query")
+      if item.get("status")=="success" and item.get("countryCode"):
+       result[ip]=item["countryCode"]
+       seen.add(ip)
+     unresolved=[ip for ip in unresolved if ip not in seen]
+     fallback_error=None
+     break
+    except Exception as exc:
+     fallback_error=f"{type(exc).__name__}: {exc}"
+     if attempt==0: time.sleep(1)
+   if fallback_error:
+    errors.append({"batch":i//100+1,"provider":"ip-api-fallback","ips":len(unresolved),"error":fallback_error})
+   if unresolved and not fallback_error:
+    errors.append({"batch":i//100+1,"provider":"both","ips":len(unresolved),"error":"No country returned for unresolved IPs"})
  return result,errors
 
 def free_port():
