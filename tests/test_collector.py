@@ -6,6 +6,21 @@ import collector
 
 
 class TelegramParserTests(unittest.TestCase):
+    def test_parser_supports_outline_ir_channel(self):
+        html = """
+        <div class="tgme_widget_message" data-post="Outline_ir/988">
+          <div class="tgme_widget_message_text">
+            <pre>vmess://eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9</pre>
+          </div>
+        </div>
+        """
+        parser = collector.TelegramPostParser("Outline_ir")
+        parser.feed(html)
+        parser.close()
+        self.assertEqual(len(parser.posts), 1)
+        self.assertEqual(parser.posts[0]["id"], 988)
+        self.assertIn("vmess://", "".join(parser.posts[0]["parts"]))
+
     def test_parser_supports_additional_public_channel(self):
         html = """
         <div class="tgme_widget_message" data-post="getthiskeynow/987">
