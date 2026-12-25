@@ -48,7 +48,7 @@ class TelegramPostParser(HTMLParser):
   self.posts=[]; self.current=None; self.text_depth=0
  def handle_starttag(self,tag,attrs):
   a=dict(attrs); classes=a.get("class","").split()
-  if tag=="div" and "tgme_widget_message" in classes and a.get("data-post","").startswith(self.channel+"/"):
+  if tag=="div" and "tgme_widget_message" in classes and a.get("data-post","").casefold().startswith(self.channel.casefold()+"/"):
    if self.current is not None: self.posts.append(self.current)
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
@@ -82,7 +82,7 @@ class TelegramPostParser(HTMLParser):
 def telegram(channel="persianvpnhub"):
  out=[]; errs=[]; seen=set(); before=None; page_stats=[]; previous_min=None
  for i in range(PAGES):
-  url=f"https://t.me/s/{channel}"+(f"?before={before}" if before is not None else "")
+  url=f"https://t.me/s/{channel.lower()}"+(f"?before={before}" if before is not None else "")
   try:
    page=fetch(url)
    parser=TelegramPostParser(channel); parser.feed(page); parser.close()
