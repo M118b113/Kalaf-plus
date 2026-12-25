@@ -1,9 +1,9 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub and @getthiskeynow public Telegram previews, plus the three configured public raw subscriptions. Only nodes geolocated to Germany (DE), Turkey (TR), and the Netherlands (NL) are considered.
+A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, and @Outline_ir public Telegram previews, plus the three configured public raw subscriptions. Only nodes geolocated to Germany (DE), Turkey (TR), and the Netherlands (NL) are considered.
 
 ## Telegram sources
-The collector fetches the public previews `https://t.me/s/persianvpnhub` and `https://t.me/s/getthiskeynow` independently. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
+The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https://t.me/s/getthiskeynow`, and `https://t.me/s/Outline_ir` independently. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
 
 ## Checks
 1. TCP connect (4s timeout, 100 workers).
