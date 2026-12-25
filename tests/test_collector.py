@@ -43,18 +43,23 @@ class TelegramParserTests(unittest.TestCase):
         self.assertIn("vmess://", "".join(parser.posts[1]["parts"]))
 
 class CountryPolicyTests(unittest.TestCase):
-    def test_netherlands_has_stricter_xray_threshold(self):
-        nl = collector.country_test_policy("NL")
+    def test_new_countries_use_strict_netherlands_threshold(self):
+        for country in ("AT", "JP", "AE", "GB"):
+            with self.subTest(country=country):
+                self.assertEqual(
+                    collector.country_test_policy(country),
+                    {"attempts": 7, "minimum_successes": 6},
+                )
+                self.assertIn(country, collector.FLAGS)
         default = collector.country_test_policy("DE")
-        self.assertEqual(nl, {"attempts": 7, "minimum_successes": 6})
         self.assertEqual(default, {"attempts": collector.TESTS,
                                    "minimum_successes": collector.MIN_OK})
-        self.assertGreater(nl["minimum_successes"] / nl["attempts"],
-                           default["minimum_successes"] / default["attempts"])
 
-    def test_iran_is_not_an_allowed_country(self):
+    def test_netherlands_and_iran_are_not_allowed(self):
+        self.assertNotIn("NL", collector.FLAGS)
         self.assertNotIn("IR", collector.FLAGS)
-        self.assertIn("NL", collector.FLAGS)
+        self.assertIn("DE", collector.FLAGS)
+        self.assertIn("TR", collector.FLAGS)
 
 class PublicAddressTests(unittest.TestCase):
     def test_public_ipv4_is_allowed(self):
