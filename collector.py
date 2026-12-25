@@ -38,6 +38,10 @@ def decode_sub(s):
  except Exception: return s
 
 class TelegramPostParser(HTMLParser):
+ # HTML void elements never have a matching end tag. Telegram emits several
+ # of them (especially <br/>); decrementing text_depth for those tags used to
+ # close the message-text container early and silently drop all config URIs.
+ VOID_ELEMENTS={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
  def __init__(self):
   super().__init__(convert_charrefs=True)
   self.posts=[]; self.current=None; self.text_depth=0
@@ -48,14 +52,21 @@ class TelegramPostParser(HTMLParser):
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
   if self.text_depth:
-   if tag not in {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}: self.text_depth+=1
+   if tag not in self.VOID_ELEMENTS: self.text_depth+=1
    href=a.get("href","")
    if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
   elif tag=="div" and "tgme_widget_message_text" in classes:
    self.text_depth=1
    href=a.get("href","")
    if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
+ def handle_startendtag(self,tag,attrs):
+  # HTMLParser normally calls handle_endtag after handle_starttag for <x/>.
+  # Void elements have no matching end tag, so process only their start.
+  self.handle_starttag(tag,attrs)
+  if tag not in self.VOID_ELEMENTS:
+   self.handle_endtag(tag)
  def handle_endtag(self,tag):
+  if tag in self.VOID_ELEMENTS: return
   if self.text_depth:
    self.text_depth-=1
    if self.text_depth==0 and self.current is not None:
