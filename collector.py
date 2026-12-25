@@ -260,7 +260,7 @@ def free_port():
  with socket.socket() as s: s.bind(("127.0.0.1",0)); return s.getsockname()[1]
 
 def country_test_policy(country):
- # Netherlands retains the strict acceptance gate.
+ # Netherlands retains the strict acceptance gate. Regression tests match this country set.
  if country=="NL":
   return {"attempts":7,"minimum_successes":6}
  return {"attempts":TESTS,"minimum_successes":MIN_OK}
