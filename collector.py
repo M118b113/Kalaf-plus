@@ -222,6 +222,7 @@ def free_port():
 
 def country_test_policy(country):
  # Austria, Japan, UAE and UK use the former Netherlands strict acceptance gate.
+ # Keep this policy synchronized with the country regression tests.
  if country in {"AT","JP","AE","GB"}:
   return {"attempts":7,"minimum_successes":6}
  return {"attempts":TESTS,"minimum_successes":MIN_OK}
