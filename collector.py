@@ -95,7 +95,7 @@ def telegram():
   page_links=0
   for post in posts:
    text="".join(post["parts"])
-   candidates=post["parts"]+[text]
+   candidates=[text]  # parts are already concatenated; scan each post only once
    for part in candidates:
     for match in re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",part):
      uri=urllib.parse.unquote(match.strip().strip("`'\\\"<>()[]{}.,;"))
@@ -270,29 +270,32 @@ def real_test(n):
  attempts=policy["attempts"]; minimum=policy["minimum_successes"]
  tests=[]
  if not XRAY or not CURL:
-  n.update(xray_tests=[],xray_successes=0,xray_ok=False,xray_attempts_required=attempts,xray_minimum_successes=minimum,xray_error="xray/curl missing"); return n
- for attempt in range(1,attempts+1):
-  port=free_port()
-  outbound=json.loads(json.dumps(n["outbound"]))
-  # Keep the URI hostname for TLS/Reality SNI, but route to the already-vetted IP.
-  outbound["settings"]["address"]=n.get("ip") or n["host"]
-  cfg={"log":{"loglevel":"warning"},"inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"socks","settings":{"auth":"noauth","udp":False}}],"outbounds":[outbound,{"protocol":"freedom","tag":"direct"}]}
-  with tempfile.TemporaryDirectory() as td:
-   path=Path(td)/"config.json"; path.write_text(json.dumps(cfg))
-   log_path=Path(td)/"xray.log"
-   proc=None
-   try:
-    with log_path.open("w+",encoding="utf-8") as xlog:
-     proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=xlog,stderr=subprocess.STDOUT)
-     ready=False; deadline=time.time()+3
-     while time.time()<deadline and proc.poll() is None:
-      try:
-       with socket.create_connection(("127.0.0.1",port),timeout=.15): ready=True; break
-      except OSError: time.sleep(.08)
-     if not ready:
-      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-2400:]
-      tests.append({"attempt":attempt,"ok":False,"xray_exit_code":proc.poll(),"xray_log":xerr or "SOCKS listener did not become ready"})
-      continue
+  n.update(xray_tests=[],xray_successes=0,xray_ok=False,xray_attempts_required=attempts,xray_attempts_completed=0,xray_minimum_successes=minimum,xray_error="xray/curl missing"); return n
+ port=free_port()
+ outbound=json.loads(json.dumps(n["outbound"]))
+ # Keep the URI hostname for TLS/Reality SNI, but route to the already-vetted IP.
+ outbound["settings"]["address"]=n.get("ip") or n["host"]
+ cfg={"log":{"loglevel":"warning"},"inbounds":[{"listen":"127.0.0.1","port":port,"protocol":"socks","settings":{"auth":"noauth","udp":False}}],"outbounds":[outbound,{"protocol":"freedom","tag":"direct"}]}
+ with tempfile.TemporaryDirectory() as td:
+  path=Path(td)/"config.json"; path.write_text(json.dumps(cfg))
+  log_path=Path(td)/"xray.log"
+  proc=None
+  try:
+   with log_path.open("w+",encoding="utf-8") as xlog:
+    # Start Xray once per node and reuse the local SOCKS listener for all
+    # independent Instagram probes. This removes repeated process startup
+    # overhead without reducing the configured number of checks.
+    proc=subprocess.Popen([XRAY,"run","-c",str(path)],stdout=xlog,stderr=subprocess.STDOUT)
+    ready=False; deadline=time.time()+3
+    while time.time()<deadline and proc.poll() is None:
+     try:
+      with socket.create_connection(("127.0.0.1",port),timeout=.15): ready=True; break
+     except OSError: time.sleep(.08)
+    if not ready:
+     xlog.flush(); xlog.seek(0); xerr=xlog.read()[-2400:]
+     failure=xerr or "SOCKS listener did not become ready"
+     tests=[{"attempt":i,"ok":False,"error":failure,"xray_exit_code":proc.poll()} for i in range(1,attempts+1)]
+    else:
      def request(url):
       started=time.perf_counter()
       try:
@@ -302,17 +305,21 @@ def real_test(n):
        return {"ok":result.returncode==0 and status in ACCEPTED_HTTP,"http_status":status or None,"elapsed_ms":elapsed,"curl_exit_code":result.returncode,"curl_stderr":result.stderr.strip()[:800] or None}
       except Exception as exc:
        return {"ok":False,"elapsed_ms":round((time.perf_counter()-started)*1000,2),"error":f"{type(exc).__name__}: {exc}"}
-     instagram=request(TEST_URL)
+     for attempt in range(1,attempts+1):
+      instagram=request(TEST_URL)
+      tests.append({"attempt":attempt,"ok":instagram["ok"],"elapsed_ms":instagram["elapsed_ms"],"http_status":instagram.get("http_status"),"target":"instagram_homepage","instagram":instagram})
      xlog.flush(); xlog.seek(0); xerr=xlog.read()[-1200:]
-     tests.append({"attempt":attempt,"ok":instagram["ok"],"elapsed_ms":instagram["elapsed_ms"],"http_status":instagram.get("http_status"),"target":"instagram_homepage","instagram":instagram,"xray_log":xerr or None})
-   except Exception as e: tests.append({"attempt":attempt,"ok":False,"error":f"{type(e).__name__}: {e}"})
-   finally:
-    if proc and proc.poll() is None:
-     proc.terminate()
-     try: proc.wait(timeout=1)
-     except subprocess.TimeoutExpired: proc.kill()
+     if xerr:
+      for item in tests: item["xray_log"]=xerr
+  except Exception as e:
+   tests=[{"attempt":i,"ok":False,"error":f"{type(e).__name__}: {e}"} for i in range(1,attempts+1)]
+  finally:
+   if proc and proc.poll() is None:
+    proc.terminate()
+    try: proc.wait(timeout=1)
+    except subprocess.TimeoutExpired: proc.kill()
  good=[x for x in tests if x["ok"]]
- n.update(xray_tests=tests,xray_successes=len(good),xray_attempts_required=attempts,xray_minimum_successes=minimum,xray_ok=len(good)>=minimum,xray_avg_ms=round(sum(x["elapsed_ms"] for x in good)/len(good),2) if good else None)
+ n.update(xray_tests=tests,xray_successes=len(good),xray_attempts_required=attempts,xray_attempts_completed=len(tests),xray_minimum_successes=minimum,xray_ok=len(good)>=minimum,xray_avg_ms=round(sum(x.get("elapsed_ms",0) for x in good)/len(good),2) if good else None,xray_reused_process=True)
  return n
 
 def flag_link(uri,flag): return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
