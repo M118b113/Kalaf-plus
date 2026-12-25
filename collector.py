@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OUT=Path("sub"); OUT.mkdir(exist_ok=True)
-TG_SOURCES=["persianvpnhub","getthiskeynow"]
+TG_SOURCES=["persianvpnhub","getthiskeynow","Outline_ir"]
 SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
