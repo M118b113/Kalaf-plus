@@ -4,6 +4,44 @@ from unittest.mock import patch
 import collector
 
 
+
+class TelegramParserTests(unittest.TestCase):
+    def test_void_html_tags_do_not_end_message_text(self):
+        html = """
+        <div class="tgme_widget_message" data-post="persianvpnhub/123">
+          <div class="tgme_widget_message_text">
+            <b>VLESS</b><br/>
+            <pre>vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls</pre>
+            <br><i>VMess</i>
+            <pre>vmess://eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9</pre>
+          </div>
+        </div>
+        """
+        parser = collector.TelegramPostParser()
+        parser.feed(html)
+        parser.close()
+        self.assertEqual(len(parser.posts), 1)
+        body = "".join(parser.posts[0]["parts"])
+        self.assertIn("vless://", body)
+        self.assertIn("vmess://", body)
+        self.assertEqual(parser.text_depth, 0)
+
+    def test_void_tags_inside_message_keep_later_posts_separate(self):
+        html = """
+        <div class="tgme_widget_message" data-post="persianvpnhub/124">
+          <div class="tgme_widget_message_text">before<br/>vless://example.com:443</div>
+        </div>
+        <div class="tgme_widget_message" data-post="persianvpnhub/125">
+          <div class="tgme_widget_message_text">vmess://example.com</div>
+        </div>
+        """
+        parser = collector.TelegramPostParser()
+        parser.feed(html)
+        parser.close()
+        self.assertEqual([p["id"] for p in parser.posts], [124, 125])
+        self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
+        self.assertIn("vmess://", "".join(parser.posts[1]["parts"]))
+
 class PublicAddressTests(unittest.TestCase):
     def test_public_ipv4_is_allowed(self):
         self.assertTrue(collector.is_public_ip("1.1.1.1"))
