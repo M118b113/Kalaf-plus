@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OUT=Path("sub"); OUT.mkdir(exist_ok=True)
-TG="https://t.me/s/persianvpnhub"
+TG_SOURCES=["persianvpnhub","getthiskeynow"]
 SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
@@ -42,12 +42,13 @@ class TelegramPostParser(HTMLParser):
  # of them (especially <br/>); decrementing text_depth for those tags used to
  # close the message-text container early and silently drop all config URIs.
  VOID_ELEMENTS={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
- def __init__(self):
+ def __init__(self,channel="persianvpnhub"):
   super().__init__(convert_charrefs=True)
+  self.channel=channel
   self.posts=[]; self.current=None; self.text_depth=0
  def handle_starttag(self,tag,attrs):
   a=dict(attrs); classes=a.get("class","").split()
-  if tag=="div" and "tgme_widget_message" in classes and a.get("data-post","").startswith("persianvpnhub/"):
+  if tag=="div" and "tgme_widget_message" in classes and a.get("data-post","").startswith(self.channel+"/"):
    if self.current is not None: self.posts.append(self.current)
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
@@ -78,13 +79,13 @@ class TelegramPostParser(HTMLParser):
   if self.current is not None:
    self.posts.append(self.current); self.current=None
 
-def telegram():
+def telegram(channel="persianvpnhub"):
  out=[]; errs=[]; seen=set(); before=None; page_stats=[]; previous_min=None
  for i in range(PAGES):
-  url=TG+(f"?before={before}" if before is not None else "")
+  url=f"https://t.me/s/{channel}"+(f"?before={before}" if before is not None else "")
   try:
    page=fetch(url)
-   parser=TelegramPostParser(); parser.feed(page); parser.close()
+   parser=TelegramPostParser(channel); parser.feed(page); parser.close()
   except Exception as e:
    errs.append(f"telegram page {i+1}: {type(e).__name__}: {e}"); break
   posts=parser.posts
@@ -112,7 +113,7 @@ def telegram():
   previous_min=page_min
   if before==page_min: break
   before=page_min
- stats={"pages_fetched":len(page_stats),"posts_seen":sum(x["posts"] for x in page_stats),"unique_links":len(out),"vless_links":sum(x.lower().startswith("vless://") for x in out),"vmess_links":sum(x.lower().startswith("vmess://") for x in out),"page_limit":PAGES,"page_details":page_stats}
+ stats={"channel":channel,"pages_fetched":len(page_stats),"posts_seen":sum(x["posts"] for x in page_stats),"unique_links":len(out),"vless_links":sum(x.lower().startswith("vless://") for x in out),"vmess_links":sum(x.lower().startswith("vmess://") for x in out),"page_limit":PAGES,"page_details":page_stats}
  if len(page_stats)>=PAGES: stats["page_limit_reached"]=True
  return out,errs,stats
 
@@ -331,7 +332,13 @@ def write_sub(name,links):
 
 def main():
  started=time.time(); errors=[]; raw=[]
- telegram_links,telegram_errors,telegram_stats=telegram(); raw+=telegram_links; errors+=telegram_errors
+ telegram_stats={}
+ for channel in TG_SOURCES:
+  telegram_links,telegram_errors,channel_stats=telegram(channel)
+  raw+=telegram_links; errors+=telegram_errors
+  telegram_stats[channel]=channel_stats
+  if channel_stats["posts_seen"]==0:
+   errors.append(f"telegram source @{channel}: no public posts were parsed; check that the username is a public channel")
  for url in SOURCES:
   try: raw+=decode_sub(fetch(url)).splitlines()
   except Exception as ex: errors.append(f"{url}: {type(ex).__name__}: {ex}")
@@ -371,7 +378,7 @@ def main():
  for n in nodes:
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks"})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */3 * * * UTC","test_target":TEST_URL,"sources":[TG]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{"NL":{"attempts":7,"minimum_successes":6}},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{"NL":{"attempts":7,"minimum_successes":6}},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
  # Never report a healthy-looking empty run when GeoIP failed for every public IP.
