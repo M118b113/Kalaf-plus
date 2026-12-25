@@ -6,6 +6,21 @@ import collector
 
 
 class TelegramParserTests(unittest.TestCase):
+    def test_parser_supports_additional_public_channel(self):
+        html = """
+        <div class="tgme_widget_message" data-post="getthiskeynow/987">
+          <div class="tgme_widget_message_text">
+            <pre>vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls</pre>
+          </div>
+        </div>
+        """
+        parser = collector.TelegramPostParser("getthiskeynow")
+        parser.feed(html)
+        parser.close()
+        self.assertEqual(len(parser.posts), 1)
+        self.assertEqual(parser.posts[0]["id"], 987)
+        self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
+
     def test_void_html_tags_do_not_end_message_text(self):
         html = """
         <div class="tgme_widget_message" data-post="persianvpnhub/123">
