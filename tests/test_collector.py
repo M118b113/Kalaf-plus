@@ -102,18 +102,12 @@ class TelegramParserTests(unittest.TestCase):
         self.assertIn("vmess://", "".join(parser.posts[1]["parts"]))
 
 class CountryPolicyTests(unittest.TestCase):
-    def test_netherlands_uses_strict_xray_threshold(self):
-        nl = collector.country_test_policy("NL")
-        self.assertEqual(nl, {"attempts": 7, "minimum_successes": 6})
-        self.assertIn("NL", collector.FLAGS)
-        default = collector.country_test_policy("DE")
-        self.assertEqual(default, {"attempts": collector.TESTS,
-                                   "minimum_successes": collector.MIN_OK})
+    def test_germany_uses_default_threshold(self):
+        self.assertEqual(collector.country_test_policy("DE"),
+                         {"attempts": collector.TESTS, "minimum_successes": collector.MIN_OK})
 
-    def test_only_germany_turkey_and_netherlands_are_allowed(self):
-        self.assertEqual(set(collector.FLAGS), {"DE", "TR", "NL"})
-        for country in ("AT", "JP", "AE", "GB", "IR"):
-            self.assertNotIn(country, collector.FLAGS)
+    def test_only_germany_is_allowed(self):
+        self.assertEqual(set(collector.FLAGS), {"DE"})
 
 class GeoProviderTests(unittest.TestCase):
     def test_country_is_bulk_response_maps_ip_to_country(self):
