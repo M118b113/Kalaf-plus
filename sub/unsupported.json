@@ -4,12 +4,12 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (321) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJhZGQiOiIxODYuMjQxLjExMi4zMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJiYWRmM2RhZC05NzAwLTQzZDUtYmM5Zi04M2JlN2Q5MzcxZTAiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ3",
-    "error": "Error: Invalid base64-encoded string: number of data characters (365) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J+SjtuM2qnZhdin2YfZhyA2MCDYqtmI2YXZhnxAQmFsZU5ldF9yb2JvdPCfko4iLCAiYWRkIjogIjE4OC4xMTQuOTcuMSIsICJwb3J0IjogIjQ0MyIsICJpZCI6ICJiYTExMTZlMi04YzJmLTRl",
     "error": "Error: Invalid base64-encoded string: number of data characters (501) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxODYuMjQxLjExMi4zMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJiYWRmM2RhZC05NzAwLTQzZDUtYmM5Zi04M2JlN2Q5MzcxZTAiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ3",
+    "error": "Error: Invalid base64-encoded string: number of data characters (365) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://eyJhZGQiOiIzOC4xMTAuMS4yNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IlNwaWRlclYycmF5X1NwaWRlclYycmF5X1NwaWRlclYycmF5X1NwaWRlclYycmF5X1NwaWRlclYycmF5X1NwaWRlclYycmF5",
@@ -36,12 +36,12 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (337) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://ew0KICAidiI6ICIyIiwNCiAgInBzIjogIiIsDQogICJhZGQiOiAiMjAyLjUwLjI1My4xNDEiLA0KICAicG9ydCI6ICIxMTM3MSIsDQogICJpZCI6ICI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLA0KICAi",
-    "error": "Error: Invalid base64-encoded string: number of data characters (377) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vmess://eyJhZGQiOiIzOC4xMTAuMS4yNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNw",
     "error": "Error: Invalid base64-encoded string: number of data characters (305) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://ew0KICAidiI6ICIyIiwNCiAgInBzIjogIiIsDQogICJhZGQiOiAiMjAyLjUwLjI1My4xNDEiLA0KICAicG9ydCI6ICIxMTM3MSIsDQogICJpZCI6ICI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLA0KICAi",
+    "error": "Error: Invalid base64-encoded string: number of data characters (377) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://eyJhZGQiOiIxNzMuMjMyLjE4Mi43OCIsImZwIjoiZmlyZWZveCIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwibmV0IjoidGNwIiwicG9ydCI6IjExMzcxIiwicHMiOiLYp9qv2Ycg2YXbjNiu",
@@ -56,16 +56,28 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (485) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJhZGQiOiIxODguMTkxLjExMS4yOCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0",
-    "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vmess://ew0KICAidiI6ICIyIiwNCiAgInBzIjogIiIsDQogICJhZGQiOiAiOTIuMTEzLjE5NC44IiwNCiAgInBvcnQiOiAiMTI3MCIsDQogICJpZCI6ICI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLA0KICAiYWlk",
     "error": "Error: Invalid base64-encoded string: number of data characters (373) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://ew0KICAidiI6ICIyIiwNCiAgInBzIjogIiIsDQogICJhZGQiOiAiMTc4LjkzLjIxMi4xMTQiLA0KICAicG9ydCI6ICIxMTM3MSIsDQogICJpZCI6ICI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLA0KICAi",
     "error": "Error: Invalid base64-encoded string: number of data characters (377) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxODguMTkxLjExMS4yOCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0",
+    "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiI0NS44Ni40OC4xNSIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3Ai",
+    "error": "Error: Invalid base64-encoded string: number of data characters (413) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiJsZXZpa28tc2s1MzMyLnNob3BpbmdnZ2cuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUi",
+    "error": "Error: Invalid base64-encoded string: number of data characters (405) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiJsZXZpa28tYmUyMzE2LnNob3BpbmdnZ2cuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUi",
+    "error": "Error: Invalid base64-encoded string: number of data characters (409) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://eyJhZGQiOiJsZXZpa28taXQ3NTQzLnNob3BpbmdnZ2cuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUi",
@@ -76,20 +88,8 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (405) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJhZGQiOiI0NS44Ni40OC4xNSIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3Ai",
-    "error": "Error: Invalid base64-encoded string: number of data characters (413) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vmess://eyJhZGQiOiJsZXZpa28tYmU0MDYyLnNob3BpbmdnZ2cuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUi",
     "error": "Error: Invalid base64-encoded string: number of data characters (405) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiJsZXZpa28tc2s1MzMyLnNob3BpbmdnZ2cuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUi",
-    "error": "Error: Invalid base64-encoded string: number of data characters (405) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiJsZXZpa28tYmUyMzE2LnNob3BpbmdnZ2cuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUi",
-    "error": "Error: Invalid base64-encoded string: number of data characters (409) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://eyJhZGQiOiIzOC45MS4xMDcuNDkiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNw",
@@ -232,10 +232,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vmess://eyJhZGQiOiIxNDcuOTAuMzEuOCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3Ai",
-    "error": "ValueError: string argument should contain only ASCII characters"
-  },
-  {
     "uri": "vmess://eyJhZGQiOiIzOC4xMTAuMS4yNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6Ii8/VEVMRUdSQU0tLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZf",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -265,6 +261,10 @@
   },
   {
     "uri": "vmess://eyJhZGQiOiIzNy4yMDIuMjI4LjE3OCIsImFpZCI6IjAiLCJpZCI6IjMwYTAxNDQwLTZmZjQtNGYyYy04NWIwLWRiMDRiMjQ5NmEyYSIsIm5ldCI6IndzIiwicGF0aCI6Ii8iLCJwb3J0IjoyMDY1LCJwcyI6IkBTaW1jaGluX2lS",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxNDcuOTAuMzEuOCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3Ai",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
@@ -300,10 +300,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vmess://eyJhZGQiOiI1Ny4xMjkuMTMyLjIyMyIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiZ29vZ2xlLmNvbSIsImlkIjoiYTI1Y2JmMTEtMjkwOC00YTFiLWEzYTgtOWE1NzE3NzdkY2EzIiwiaW5zZWN1cmUiOiIw",
-    "error": "ValueError: string argument should contain only ASCII characters"
-  },
-  {
     "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIyMDkuMzguNDIuMjM4IiwicG9ydCI6IjEyNzAiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImFpZCI6IjAiLCJzY3kiOiJhdXRv",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -313,6 +309,10 @@
   },
   {
     "uri": "vmess://eyJhZGQiOiJ6ZmQtaGt2Mi5rdW5sdW4wMWRucy5jb20iLCJhaWQiOiIwIiwiaG9zdCI6IiIsImlkIjoiMDgwMmFjMDMtNzk3My0zOWVmLWEwMTktYmEwMmRlNmMwMWUxIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIx",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiI1Ny4xMjkuMTMyLjIyMyIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiZ29vZ2xlLmNvbSIsImlkIjoiYTI1Y2JmMTEtMjkwOC00YTFiLWEzYTgtOWE1NzE3NzdkY2EzIiwiaW5zZWN1cmUiOiIw",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
@@ -368,10 +368,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
     "uri": "vless://a90c264d-3853-4eef-9a3d-628b2d02d15e.67.176.60:443?encryption=none&security=tls&sni=3-M19.SoUtH-afRIcA.CCwu.Cc&fp=chrome&type=ws&host=3-m19.south-afriCa.Ccwu.Cc&path=/CjBjB",
     "error": "ValueError: invalid VLESS URI"
   },
@@ -401,6 +397,10 @@
   },
   {
     "uri": "vless://b1380a29-dab5-4bb6-9fd5-0d76f9f5825d.21.75.149:8443?path=/melov2ray&security=tls&alpn=http/1.1,h2&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=ch1.melob",
+    "error": "ValueError: invalid VLESS URI"
+  },
+  {
+    "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
     "error": "ValueError: invalid VLESS URI"
   },
   {
