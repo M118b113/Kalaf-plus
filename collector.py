@@ -12,7 +12,7 @@ SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt"]
-FLAGS={"DE":"🇩🇪","TR":"🇹🇷","NL":"🇳🇱"}
+FLAGS={"DE":"🇩🇪"}
 PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","20")); WORKERS=int(os.getenv("TCP_WORKERS","100"))
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
 MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","3")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
@@ -261,9 +261,6 @@ def free_port():
  with socket.socket() as s: s.bind(("127.0.0.1",0)); return s.getsockname()[1]
 
 def country_test_policy(country):
- # Netherlands retains the strict acceptance gate. Regression tests match this country set.
- if country=="NL":
-  return {"attempts":7,"minimum_successes":6}
  return {"attempts":TESTS,"minimum_successes":MIN_OK}
 
 def real_test(n):
@@ -367,6 +364,11 @@ def main():
  under=[n for n in accepted if n["protocol"]=="vless" and n.get("xray_avg_ms") is not None and n["xray_avg_ms"]<300]
  write_sub("vless-under-300ms",[flag_link(n["uri"],n["flag"]) for n in sorted(under,key=lambda x:x["xray_avg_ms"])])
  country_stats={}
+ # Remove obsolete country-specific subscription files.
+ for cc in ("tr","nl"):
+  for proto in ("vless","vmess"):
+   for suffix in (".txt","-plain.txt"):
+    (OUT/f"{proto}-{cc}{suffix}").unlink(missing_ok=True)
  for cc,flag in FLAGS.items():
   country_stats[cc]={}
   for proto in ("vless","vmess"):
@@ -378,7 +380,7 @@ def main():
  for n in nodes:
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks"})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{"NL":{"attempts":7,"minimum_successes":6}},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"0 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
  # Never report a healthy-looking empty run when GeoIP failed for every public IP.
