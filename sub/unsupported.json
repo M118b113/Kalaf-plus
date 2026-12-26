@@ -92,10 +92,6 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (405) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJhZGQiOiIzOC45MS4xMDcuNDkiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNw",
-    "error": "Error: Invalid base64-encoded string: number of data characters (321) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vless://1ab7dd17-ff26-4120-805b-cea0f4ee…»\\n",
     "error": "ValueError: invalid VLESS URI"
   },
@@ -232,6 +228,10 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
+    "uri": "vmess://eyJhZGQiOiJ3d3cuZ3B0Y2xvdWRhaS5jb20iLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZTcwYTViNzAtZjYzYy00NDUwLWFmOGItOTQ5OTBjZGY4MGMwIiwiaW5zZWN1cmUiOiIwIiwibmV0",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
     "uri": "vmess://eyJhZGQiOiIzOC4xMTAuMS4yNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6Ii8/VEVMRUdSQU0tLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZf",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -300,10 +300,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIyMDkuMzguNDIuMjM4IiwicG9ydCI6IjEyNzAiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImFpZCI6IjAiLCJzY3kiOiJhdXRv",
-    "error": "ValueError: string argument should contain only ASCII characters"
-  },
-  {
     "uri": "vmess://eyJ2IjpudWxsLCJwcyI6IkBTaW1jaGluX2lSIiwiYWRkIjoiMzguMTA3LjIzNC41NyIsInBvcnQiOjgwLCJpZCI6IjU2N2Y0YmU1LTEyYWItNDJlMS1iOGQ5LWRiNmZkMWZkZDMxYyIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwi",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -313,6 +309,10 @@
   },
   {
     "uri": "vmess://eyJhZGQiOiI1Ny4xMjkuMTMyLjIyMyIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiZ29vZ2xlLmNvbSIsImlkIjoiYTI1Y2JmMTEtMjkwOC00YTFiLWEzYTgtOWE1NzE3NzdkY2EzIiwiaW5zZWN1cmUiOiIw",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
+    "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIyMDkuMzguNDIuMjM4IiwicG9ydCI6IjEyNzAiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImFpZCI6IjAiLCJzY3kiOiJhdXRv",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
@@ -368,10 +368,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vless://a90c264d-3853-4eef-9a3d-628b2d02d15e.67.176.60:443?encryption=none&security=tls&sni=3-M19.SoUtH-afRIcA.CCwu.Cc&fp=chrome&type=ws&host=3-m19.south-afriCa.Ccwu.Cc&path=/CjBjB",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
     "uri": "vless://5ba7b2fe-8738-4dd9-b2f4-c3450b6f32fe.76.102.25:47010?security=reality&encryption=none&pbk=-P8DgKISSG4jnLuj6ihZDqZs1_zt-juBrhVhTylHiAo&headerType=none&fp=firefox&type=tcp&fl",
     "error": "ValueError: invalid VLESS URI"
   },
@@ -401,6 +397,10 @@
   },
   {
     "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
+    "error": "ValueError: invalid VLESS URI"
+  },
+  {
+    "uri": "vless://a90c264d-3853-4eef-9a3d-628b2d02d15e.67.176.60:443?encryption=none&security=tls&sni=3-M19.SoUtH-afRIcA.CCwu.Cc&fp=chrome&type=ws&host=3-m19.south-afriCa.Ccwu.Cc&path=/CjBjB",
     "error": "ValueError: invalid VLESS URI"
   },
   {
