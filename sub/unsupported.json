@@ -228,6 +228,10 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
+    "uri": "vmess://eyJhZGQiOiIxMjAuNDguMTMzLjE2MiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiI2ZmYwOGFlZS03MDgzLTRiYTEtYTQ1NC00NTU1Y2RlOGRjMTgiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ3",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
     "uri": "vmess://eyJhZGQiOiIzOC4xMTAuMS4yNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6Ii8/VEVMRUdSQU0tLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZfaVItLS1OcHZf",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -237,14 +241,6 @@
   },
   {
     "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIxNTEuMjQ3Ljg4Ljg5IiwicG9ydCI6IjEyNzAiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImFpZCI6IjAiLCJzY3kiOiJhdXRv",
-    "error": "ValueError: string argument should contain only ASCII characters"
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiI4Mi4yMy4xNjUuMjQiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNw",
-    "error": "ValueError: string argument should contain only ASCII characters"
-  },
-  {
-    "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIxNzguMTA1LjE4MC4xNDIiLCJwb3J0Ijo0NDQzLCJpZCI6ImI5OWUyMWVhLWRlZjYtNDY0NS1hZTViLWEzMDRmOTA2ZjMyYiIsImFpZCI6IjAiLCJzY3kiOiJhdXRv",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
@@ -272,6 +268,14 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
+    "uri": "vmess://eyJhZGQiOiI4Mi4yMy4xNjUuMjQiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNw",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
+    "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIxNzguMTA1LjE4MC4xNDIiLCJwb3J0Ijo0NDQzLCJpZCI6ImI5OWUyMWVhLWRlZjYtNDY0NS1hZTViLWEzMDRmOTA2ZjMyYiIsImFpZCI6IjAiLCJzY3kiOiJhdXRv",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
     "uri": "vmess://eyJ2IjoiMiIsInBzIjoiQFNpbWNoaW5faVIiLCJhZGQiOiIxODguMTE0Ljk3LjEiLCJwb3J0IjoiNDQzIiwiaWQiOiJiYTExMTZlMi04YzJmLTRlM2QtOGU1MC1jOTU0MzYwY2Y5NzAiLCJhaWQiOiIwIiwic2N5IjoiYXV0byIs",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -296,10 +300,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vmess://eyJ2IjpudWxsLCJwcyI6IkBTaW1jaGluX2lSIiwiYWRkIjoiMzguMTA3LjIzNC41NyIsInBvcnQiOjgwLCJpZCI6IjU2N2Y0YmU1LTEyYWItNDJlMS1iOGQ5LWRiNmZkMWZkZDMxYyIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwi",
-    "error": "ValueError: string argument should contain only ASCII characters"
-  },
-  {
     "uri": "vmess://eyJhZGQiOiJ6ZmQtaGt2Mi5rdW5sdW4wMWRucy5jb20iLCJhaWQiOiIwIiwiaG9zdCI6IiIsImlkIjoiMDgwMmFjMDMtNzk3My0zOWVmLWEwMTktYmEwMmRlNmMwMWUxIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIx",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -312,6 +312,10 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
+    "uri": "vmess://eyJ2IjpudWxsLCJwcyI6IkBTaW1jaGluX2lSIiwiYWRkIjoiMzguMTA3LjIzNC41NyIsInBvcnQiOjgwLCJpZCI6IjU2N2Y0YmU1LTEyYWItNDJlMS1iOGQ5LWRiNmZkMWZkZDMxYyIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwi",
+    "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
     "uri": "vmess://eyJhZGQiOiIxMjkuMTU0LjYxLjE5NiIsImFpZCI6IjAiLCJpZCI6ImE5MTViMWQ2LWNmMjgtNGRjOC1lNGI0LWUwOWM0OGMzN2VjMCIsIm5ldCI6InRjcCIsInBvcnQiOiI4MDAiLCJwcyI6IkBTaW1jaGluX2lSIiwic2N5Ijoi",
     "error": "ValueError: string argument should contain only ASCII characters"
   },
@@ -320,12 +324,12 @@
     "error": "ValueError: invalid VLESS URI"
   },
   {
-    "uri": "vless://45ceaca9-30f4-4035-85b7-8f83493911d8@#@Simchin_iR📮",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
     "uri": "vmess://eyJhZGQiOiIxMDQuMjEuNy4xMzMiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6InZtZXNzLmxidzY2Ni5kcGRucy5vcmciLCJpZCI6IjBjZjZkOTcwLTNmMWQtNGFhZS1hOTg5LTkyYThmNzZhZTNkYiIsImlu",
     "error": "ValueError: string argument should contain only ASCII characters"
+  },
+  {
+    "uri": "vless://45ceaca9-30f4-4035-85b7-8f83493911d8@#@Simchin_iR📮",
+    "error": "ValueError: invalid VLESS URI"
   },
   {
     "uri": "vmess://eyJhZGQiOiJkYXNoYm9hcmQub2plZGF0YS50b3AiLCJhaWQiOiIwIiwiaWQiOiI0MTYxZGJiOS0wOWI2LTRkMGEtOTM2MS0yYjUyMDQ5ZmZiOTciLCJuZXQiOiJ0Y3AiLCJwb3J0Ijo1MzgyLCJwcyI6IkBTaW1jaGluX2lSIiwi",
@@ -364,10 +368,6 @@
     "error": "ValueError: string argument should contain only ASCII characters"
   },
   {
-    "uri": "vless://5ba7b2fe-8738-4dd9-b2f4-c3450b6f32fe.76.102.25:47010?security=reality&encryption=none&pbk=-P8DgKISSG4jnLuj6ihZDqZs1_zt-juBrhVhTylHiAo&headerType=none&fp=firefox&type=tcp&fl",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
     "uri": "vless://d65cc14c-f53f-4fe2-b262-97856601319c.40.42.179:443?security=reality&encryption=none&pbk=e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg&headerType=none&fp=chrome&type=tcp&flow=",
     "error": "ValueError: invalid VLESS URI"
   },
@@ -397,6 +397,10 @@
   },
   {
     "uri": "vless://a90c264d-3853-4eef-9a3d-628b2d02d15e.67.176.60:443?encryption=none&security=tls&sni=3-M19.SoUtH-afRIcA.CCwu.Cc&fp=chrome&type=ws&host=3-m19.south-afriCa.Ccwu.Cc&path=/CjBjB",
+    "error": "ValueError: invalid VLESS URI"
+  },
+  {
+    "uri": "vless://5ba7b2fe-8738-4dd9-b2f4-c3450b6f32fe.76.102.25:47010?security=reality&encryption=none&pbk=-P8DgKISSG4jnLuj6ihZDqZs1_zt-juBrhVhTylHiAo&headerType=none&fp=firefox&type=tcp&fl",
     "error": "ValueError: invalid VLESS URI"
   },
   {
