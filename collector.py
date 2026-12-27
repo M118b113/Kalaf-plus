@@ -54,7 +54,8 @@ class TelegramPostParser(HTMLParser):
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
   href=a.get("href","")
-  if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
+  if href.lower().startswith(("vless://","vmess://")): self.current["parts"].extend(["\n",href,"\n"])
+  if tag=="br": self.current["parts"].append("\n")
   if self.text_depth:
    if tag not in self.VOID_ELEMENTS: self.text_depth+=1
   elif tag=="div" and "tgme_widget_message_text" in classes:
@@ -70,7 +71,7 @@ class TelegramPostParser(HTMLParser):
   if self.text_depth:
    self.text_depth-=1
    if self.text_depth==0 and self.current is not None:
-    self.current["parts"].append("\\n")
+    self.current["parts"].append("\n")
  def handle_data(self,data):
   if self.current is not None and (self.text_depth or re.search(r"(?i)(?:vless|vmess)://",data)):
    self.current["parts"].append(data)
@@ -82,27 +83,22 @@ class TelegramPostParser(HTMLParser):
 # Rolling window: every run starts at the newest public page and walks backward at most PAGES pages.
 # This intentionally re-reads the latest window; pages that fall beyond it are excluded next run.
 def extract_telegram_uris(text):
- # Recover a VMess URI that is URL-encoded and concatenated into a VLESS fragment.
+ # Split before each scheme, even when the previous remark has no separator.
+ text=re.sub(r"(?i)(?:vless://|vmess(?:://|%3a%2f%2f))",lambda m: "\n"+m.group(),text)
  found=[]
- for match in re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",text):
-  embedded=re.search(r"(?i)vmess(?:://|%3a%2f%2f)",match)
-  if embedded:
-   prefix=match[:embedded.start()].rstrip("\\")
-   if prefix.lower().startswith("vless://"): found.append(prefix)
-   payload=match[embedded.end():]
-   payload_match=re.match(r"(?i)((?:[A-Za-z0-9+/_-]|%3d|=)+)",payload)
-   if payload_match:
-    encoded=urllib.parse.unquote(payload_match.group(1))
-    candidate="vmess://"+encoded
-    try:
-     parse_vmess(candidate)
-     found.append(candidate)
-    except Exception:
-     pass
-  else:
-   found.append(match)
+ for token in re.findall(r"""[^\s<>"']+""",text):
+  if token.lower().startswith("vless://") and len(token)>8:
+   found.append(token.rstrip("\\"))
+   continue
+  payload=re.match(r"(?i)vmess(?:://|%3a%2f%2f)((?:[a-z0-9+/_-]|%2b|%2f|%3d|=)+)",token)
+  if payload:
+   candidate="vmess://"+urllib.parse.unquote(payload.group(1))
+   try:
+    parse_vmess(candidate)
+   except Exception:
+    continue
+   found.append(candidate)
  return found
-
 
 def telegram(channel="persianvpnhub"):
  out=[]; errs=[]; seen=set(); before=None; page_stats=[]; previous_min=None
