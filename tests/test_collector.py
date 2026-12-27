@@ -101,6 +101,60 @@ class TelegramParserTests(unittest.TestCase):
         self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
         self.assertIn("vmess://", "".join(parser.posts[1]["parts"]))
 
+class SemanticDeduplicationTests(unittest.TestCase):
+    UUID = "11111111-1111-4111-8111-111111111111"
+
+    def test_query_order_and_remarks_do_not_create_duplicates(self):
+        first = (
+            f"vless://{self.UUID}@one.example:443?"
+            "security=reality&pbk=public-key&sid=1234&sni=front.example&"
+            "fp=chrome&type=tcp&flow=xtls-rprx-vision#first"
+        )
+        second = (
+            f"vless://{self.UUID}@one.example:443?"
+            "flow=xtls-rprx-vision&type=tcp&fp=chrome&sni=front.example&"
+            "sid=1234&pbk=public-key&security=reality#second"
+        )
+        unique, duplicates = collector.dedupe_nodes(
+            [collector.parse(first), collector.parse(second)]
+        )
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(duplicates, 1)
+
+    def test_same_uuid_on_different_servers_is_kept(self):
+        first = f"vless://{self.UUID}@one.example:443?security=tls&sni=front.example"
+        second = f"vless://{self.UUID}@two.example:443?security=tls&sni=front.example"
+        nodes = [
+            collector.parse(first) | {"ip": "1.1.1.1"},
+            collector.parse(second) | {"ip": "8.8.8.8"},
+        ]
+        unique, duplicates = collector.dedupe_nodes(nodes, use_resolved_ip=True)
+        self.assertEqual(len(unique), 2)
+        self.assertEqual(duplicates, 0)
+
+    def test_aliases_to_same_resolved_xray_endpoint_are_deduplicated(self):
+        first = f"vless://{self.UUID}@one.example:443?security=reality&pbk=key&sid=1234&sni=front.example"
+        second = f"vless://{self.UUID}@two.example:443?security=reality&pbk=key&sid=1234&sni=front.example"
+        nodes = [
+            collector.parse(first) | {"ip": "1.1.1.1"},
+            collector.parse(second) | {"ip": "1.1.1.1"},
+        ]
+        unique, duplicates = collector.dedupe_nodes(nodes, use_resolved_ip=True)
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(duplicates, 1)
+
+    def test_different_reality_sni_is_not_deduplicated(self):
+        first = f"vless://{self.UUID}@one.example:443?security=reality&pbk=key&sid=1234&sni=front-one.example"
+        second = f"vless://{self.UUID}@two.example:443?security=reality&pbk=key&sid=1234&sni=front-two.example"
+        nodes = [
+            collector.parse(first) | {"ip": "1.1.1.1"},
+            collector.parse(second) | {"ip": "1.1.1.1"},
+        ]
+        unique, duplicates = collector.dedupe_nodes(nodes, use_resolved_ip=True)
+        self.assertEqual(len(unique), 2)
+        self.assertEqual(duplicates, 0)
+
+
 class CountryPolicyTests(unittest.TestCase):
     def test_germany_uses_default_threshold(self):
         self.assertEqual(collector.country_test_policy("DE"),
