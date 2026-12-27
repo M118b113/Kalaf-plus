@@ -163,6 +163,23 @@ def parse(uri):
  host,port,out=(parse_vless(uri) if proto=="vless" else parse_vmess(uri))
  return {"uri":uri,"protocol":proto,"host":host,"port":port,"outbound":out,"id":uuid.uuid5(uuid.NAMESPACE_URL,uri.split("#",1)[0]).hex}
 
+def dedupe_nodes(nodes, use_resolved_ip=False):
+ # Compare the effective Xray outbound, not the source URI text. Remarks,
+ # query ordering, and URI parameters ignored by Xray therefore cannot create
+ # duplicate published entries. When TCP resolution is known, compare the
+ # vetted destination IP because real_test() routes Xray to that exact IP.
+ unique=[]; seen=set(); duplicates=0
+ for node in nodes:
+  outbound=json.loads(json.dumps(node["outbound"]))
+  if use_resolved_ip and node.get("ip"):
+   outbound["settings"]["address"]=node["ip"]
+  key=json.dumps(outbound,sort_keys=True,separators=(",",":"),ensure_ascii=False)
+  if key in seen:
+   duplicates+=1
+   continue
+  seen.add(key); unique.append(node)
+ return unique,duplicates
+
 def is_public_ip(value):
  try:
   return ipaddress.ip_address(value).is_global
@@ -350,7 +367,9 @@ def main():
  for u in unique:
   try: nodes.append(parse(u))
   except Exception as e: unsupported.append({"uri":u[:180],"error":f"{type(e).__name__}: {e}"})
+ parsed_count=len(nodes)
  with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool: nodes=list(pool.map(tcp,nodes))
+ nodes,semantic_duplicates=dedupe_nodes(nodes,use_resolved_ip=True)
  ipmap={n["ip"]:1 for n in nodes if n.get("tcp_ok") and n.get("ip")}
  geos,geo_errors=geo(list(ipmap))
  for n in nodes:
@@ -380,7 +399,7 @@ def main():
  for n in nodes:
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks"})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":len(nodes),"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(nodes),"semantic_duplicates":semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
  # Never report a healthy-looking empty run when GeoIP failed for every public IP.
