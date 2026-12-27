@@ -65,6 +65,21 @@ class TelegramParserTests(unittest.TestCase):
         self.assertEqual(parser.posts[0]["id"], 987)
         self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
 
+    def test_parser_supports_kalafbooster_channel(self):
+        html = """
+        <div class="tgme_widget_message" data-post="kalafbooster/986">
+          <div class="tgme_widget_message_text">
+            <pre>vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls</pre>
+          </div>
+        </div>
+        """
+        parser = collector.TelegramPostParser("kalafbooster")
+        parser.feed(html)
+        parser.close()
+        self.assertEqual(len(parser.posts), 1)
+        self.assertEqual(parser.posts[0]["id"], 986)
+        self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
+
     def test_void_html_tags_do_not_end_message_text(self):
         html = """
         <div class="tgme_widget_message" data-post="persianvpnhub/123">
@@ -103,6 +118,40 @@ class TelegramParserTests(unittest.TestCase):
 
 class SemanticDeduplicationTests(unittest.TestCase):
     UUID = "11111111-1111-4111-8111-111111111111"
+
+    def test_kalafbooster_is_registered_as_an_untested_source(self):
+        self.assertIn("kalafbooster", collector.TG_SOURCES)
+        self.assertIn("kalafbooster", collector.UNTESTED_TG_SOURCES)
+
+    def test_untested_source_nodes_skip_the_testable_collection(self):
+        normal = collector.parse(
+            f"vless://{self.UUID}@normal.example:443?security=tls&sni=front.example"
+        )
+        bypassed = collector.parse(
+            f"vless://{self.UUID}@bypass.example:443?security=tls&sni=front.example"
+        )
+        checked, untested = collector.split_untested_nodes(
+            [normal, bypassed], {bypassed["id"]}
+        )
+        self.assertEqual([n["id"] for n in checked], [normal["id"]])
+        self.assertEqual([n["id"] for n in untested], [bypassed["id"]])
+
+    def test_final_subscription_keeps_bypassed_nodes_and_deduplicates(self):
+        accepted = collector.parse(
+            f"vless://{self.UUID}@same.example:443?security=tls&sni=front.example#accepted"
+        )
+        duplicate = collector.parse(
+            f"vless://{self.UUID}@same.example:443?security=tls&sni=front.example#bypass"
+        )
+        bypass_only = collector.parse(
+            f"vless://{self.UUID}@bypass.example:443?security=tls&sni=front.example"
+        )
+        merged, duplicates = collector.merge_final_nodes(
+            [accepted], [duplicate, bypass_only]
+        )
+        self.assertEqual(len(merged), 2)
+        self.assertEqual(duplicates, 1)
+        self.assertEqual(merged[0]["uri"], accepted["uri"])
 
     def test_query_order_and_remarks_do_not_create_duplicates(self):
         first = (
