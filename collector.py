@@ -53,14 +53,12 @@ class TelegramPostParser(HTMLParser):
    if self.current is not None: self.posts.append(self.current)
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
+  href=a.get("href","")
+  if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
   if self.text_depth:
    if tag not in self.VOID_ELEMENTS: self.text_depth+=1
-   href=a.get("href","")
-   if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
   elif tag=="div" and "tgme_widget_message_text" in classes:
    self.text_depth=1
-   href=a.get("href","")
-   if href.lower().startswith(("vless://","vmess://")): self.current["parts"].append(href)
  def handle_startendtag(self,tag,attrs):
   # HTMLParser normally calls handle_endtag after handle_starttag for <x/>.
   # Void elements have no matching end tag, so process only their start.
@@ -74,7 +72,8 @@ class TelegramPostParser(HTMLParser):
    if self.text_depth==0 and self.current is not None:
     self.current["parts"].append("\\n")
  def handle_data(self,data):
-  if self.text_depth and self.current is not None: self.current["parts"].append(data)
+  if self.current is not None and (self.text_depth or re.search(r"(?i)(?:vless|vmess)://",data)):
+   self.current["parts"].append(data)
  def close(self):
   super().close()
   if self.current is not None:
@@ -82,6 +81,29 @@ class TelegramPostParser(HTMLParser):
 
 # Rolling window: every run starts at the newest public page and walks backward at most PAGES pages.
 # This intentionally re-reads the latest window; pages that fall beyond it are excluded next run.
+def extract_telegram_uris(text):
+ # Recover a VMess URI that is URL-encoded and concatenated into a VLESS fragment.
+ found=[]
+ for match in re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",text):
+  embedded=re.search(r"(?i)vmess(?:://|%3a%2f%2f)",match)
+  if embedded:
+   prefix=match[:embedded.start()].rstrip("\\")
+   if prefix.lower().startswith("vless://"): found.append(prefix)
+   payload=match[embedded.end():]
+   payload_match=re.match(r"(?i)((?:[A-Za-z0-9+/_-]|%3d|=)+)",payload)
+   if payload_match:
+    encoded=urllib.parse.unquote(payload_match.group(1))
+    candidate="vmess://"+encoded
+    try:
+     parse_vmess(candidate)
+     found.append(candidate)
+    except Exception:
+     pass
+  else:
+   found.append(match)
+ return found
+
+
 def telegram(channel="persianvpnhub"):
  out=[]; errs=[]; seen=set(); before=None; page_stats=[]; previous_min=None
  for i in range(PAGES):
@@ -101,7 +123,7 @@ def telegram(channel="persianvpnhub"):
    text="".join(post["parts"])
    candidates=[text]  # parts are already concatenated; scan each post only once
    for part in candidates:
-    for match in re.findall(r"(?i)(?:vless|vmess)://[^\s<>\"']+",part):
+    for match in extract_telegram_uris(part):
      uri=urllib.parse.unquote(match.strip().strip("`'\\\"<>()[]{}.,;"))
      if not re.match(r"(?i)^(vless|vmess)://",uri): continue
      if "pages.dev" in uri.lower() or "workers.dev" in uri.lower(): continue
