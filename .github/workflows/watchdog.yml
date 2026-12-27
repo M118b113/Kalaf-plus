@@ -53,9 +53,9 @@ jobs:
                   raise RuntimeError(f"GitHub API {method} {path} failed: {exc.code} {detail}") from exc
 
           now = dt.datetime.now(dt.timezone.utc)
-          due = now.replace(minute=17, second=0, microsecond=0)
+          due = now.replace(hour=(now.hour // 3) * 3, minute=17, second=0, microsecond=0)
           if now < due + dt.timedelta(minutes=10):
-              due -= dt.timedelta(hours=1)
+              due -= dt.timedelta(hours=3)
 
           _, payload = api_call(
               "GET",
