@@ -1,0 +1,123 @@
+name: Monitor hourly collector
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: subscription-collector-watchdog
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check schedule, retry failures, and alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          repo = os.environ["REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          api = "https://api.github.com"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json",
+          }
+
+          def api_call(method, path, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(api + path, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      raw = response.read()
+                      return response.status, json.loads(raw) if raw else None
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode(errors="replace")
+                  raise RuntimeError(f"GitHub API {method} {path} failed: {exc.code} {detail}") from exc
+
+          now = dt.datetime.now(dt.timezone.utc)
+          due = now.replace(minute=17, second=0, microsecond=0)
+          if now < due + dt.timedelta(minutes=10):
+              due -= dt.timedelta(hours=1)
+
+          _, payload = api_call(
+              "GET",
+              f"/repos/{repo}/actions/workflows/collect.yml/runs?per_page=100"
+          )
+          runs = payload.get("workflow_runs", [])
+          runs.sort(key=lambda run: run.get("created_at", ""), reverse=True)
+
+          active = next((r for r in runs if r.get("status") in ("queued", "in_progress")), None)
+          after_due = [
+              r for r in runs
+              if dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) >= due
+          ]
+          latest = after_due[0] if after_due else None
+
+          _, issues = api_call("GET", f"/repos/{repo}/issues?state=open&per_page=100")
+          title = "Kalaf-plus: hourly collector needs attention"
+          alert = next(
+              (i for i in issues if "pull_request" not in i and i.get("title") == title),
+              None
+          )
+
+          def set_alert(message):
+              body = (
+                  "The hourly subscription collector watchdog detected a missed or failed run.\n\n"
+                  f"- Checked at: {now.isoformat()}\n"
+                  f"- Expected hourly run: {due.isoformat()} (10-minute grace period)\n"
+                  f"- Action: {message}\n"
+                  + (f"- Last run: {latest.get('html_url')} ({latest.get('conclusion') or latest.get('status')})\n" if latest else "")
+                  + "\nThe watchdog will close this issue after a successful collector run."
+              )
+              if alert:
+                  api_call("PATCH", f"/repos/{repo}/issues/{alert['number']}", {"body": body})
+                  print(f"Updated alert issue #{alert['number']}")
+              else:
+                  _, created = api_call("POST", f"/repos/{repo}/issues", {"title": title, "body": body})
+                  print(f"Created alert issue #{created['number']}")
+
+          def close_alert():
+              if alert:
+                  api_call("PATCH", f"/repos/{repo}/issues/{alert['number']}", {"state": "closed"})
+                  print(f"Closed recovered alert issue #{alert['number']}")
+
+          if active:
+              print(f"Collector already active: {active.get('html_url')}")
+              if alert:
+                  set_alert("A collector run is active; waiting for its result.")
+          elif latest and latest.get("conclusion") == "success":
+              print(f"Collector is healthy: {latest.get('html_url')}")
+              close_alert()
+          elif latest and latest.get("conclusion") in ("failure", "timed_out", "cancelled", "action_required"):
+              attempt = int(latest.get("run_attempt") or 1)
+              if attempt < 2:
+                  api_call("POST", f"/repos/{repo}/actions/runs/{latest['id']}/rerun-failed-jobs")
+                  set_alert(f"Run failed; automatically retried failed job (attempt {attempt + 1}).")
+                  print(f"Retried failed jobs for run {latest['id']}")
+              else:
+                  set_alert("Automatic retry was exhausted; manual review is required.")
+                  print("Automatic retry exhausted; alert remains open.")
+          else:
+              # No collector run was created after the most recent hourly due time.
+              api_call("POST", f"/repos/{repo}/actions/workflows/collect.yml/dispatches", {"ref": "main"})
+              set_alert("Scheduled run was not detected within 10 minutes; dispatched a recovery run.")
+              print("Dispatched recovery run.")
+          PY
