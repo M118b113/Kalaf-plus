@@ -1,9 +1,12 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, and @Outline_ir, and @SimChin_ir public Telegram previews, plus the three configured public raw subscriptions. Only nodes geolocated to Germany (DE) are considered.
+A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the three configured public raw subscriptions. The tested sources are filtered to Germany (DE); @kalafbooster is explicitly appended to the final mixed subscription without connection or Xray checks.
 
 ## Telegram sources
-The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https://t.me/s/getthiskeynow`, and `https://t.me/s/Outline_ir`, and `https://t.me/s/SimChin_ir` independently. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
+The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https://t.me/s/getthiskeynow`, `https://t.me/s/Outline_ir`, `https://t.me/s/SimChin_ir`, and `https://t.me/s/kalafbooster` independently. Each channel uses the latest 50-page rolling window. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
+
+## Unverified final-subscription source
+`@kalafbooster` is a deliberate exception: parseable VLESS/VMess entries from its latest 50 public Telegram pages are appended to `sub/mix-all.txt` without TCP, GeoIP, or Xray checks and without the Germany country filter. They are still format-parsed and deduplicated against the rest of the final subscription; malformed or unsupported entries are not published. `sub/report.json` reports `unverified_source_configs`, `unverified_added_to_final`, and `final_subscription`. The split `vless-all` / `vmess-all` and country-specific outputs remain Xray-tested only.
 
 ## All collected unique subscription
 `sub/all-unique.txt` is a Base64 subscription containing every parsed, semantically unique VLESS/VMess configuration collected from all configured Telegram and raw subscription sources. It is not limited by the Germany country filter or Xray acceptance; TCP/Xray-failed configurations are included. `sub/all-unique-plain.txt` contains the same entries as plain URI lines. Unsupported URI formats that cannot be parsed as VLESS/VMess are excluded and listed in `sub/unsupported.json`.
