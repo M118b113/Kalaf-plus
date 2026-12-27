@@ -354,13 +354,23 @@ def real_test(n):
 def flag_link(uri,flag): return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
 
 def write_sub(name,links):
- # Keep only complete VLESS/VMess URIs. Telegram/source text can contain
- # multiline JSON snippets or escaped newline/quote suffixes next to a URI.
+ # Keep complete VLESS/VMess URIs only; remove literal escaped line endings
+ # and surrounding quotes that can leak in from Telegram post formatting.
  cleaned=[]; seen=set()
  for link in links:
-  for candidate in str(link).replace("\\r","\\n").split("\\n"):
+  for candidate in re.split(r"[\r\n]+",str(link)):
    candidate=candidate.strip()
-   candidate=re.sub(r'\\\\[rn]+["\\']?
+   while candidate.endswith("\\n") or candidate.endswith("\\r"): candidate=candidate[:-2].rstrip()
+   candidate=candidate.strip().strip(chr(96)).strip(chr(34)+chr(39)+"<>()[]{}.,;")
+   if not re.match(r"(?i)^(vless|vmess)://",candidate): continue
+   key=candidate.split("#",1)[0]
+   if key in seen: continue
+   seen.add(key); cleaned.append(candidate)
+ plain="\n".join(cleaned)+("\n" if cleaned else "")
+ (OUT/f"{name}-plain.txt").write_text(plain)
+ (OUT/f"{name}.txt").write_text(base64.b64encode(plain.encode()).decode())
+
+
 def main():
  started=time.time(); errors=[]; raw=[]; bypass_raw=[]
  telegram_stats={}
