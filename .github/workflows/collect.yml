@@ -68,22 +68,42 @@ jobs:
           if [[ -n "$(git status --porcelain sub)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sub/
-            git commit -m "Update tested subscriptions and report [skip ci]"
-            # Rebase the generated subscription commit onto the latest branch tip.
-            # This preserves concurrent edits to workflow/code and avoids non-fast-forward pushes.
+
+            # Snapshot this run's generated files. The run may have been queued
+            # from an older commit while a previous run published newer outputs.
+            snapshot="$(mktemp -d)"
+            cp -a sub/. "$snapshot"/
+
             pushed=false
-            for attempt in 1 2 3; do
+            for attempt in 1 2 3 4 5; do
               git fetch origin "${GITHUB_REF_NAME}"
-              git rebase FETCH_HEAD
+              # Start from the latest branch tip, preserving concurrent code/workflow edits.
+              git reset --hard FETCH_HEAD
+              # Replace the generated directory as a whole so removed country files stay removed.
+              rm -rf sub
+              mkdir -p sub
+              cp -a "$snapshot"/. sub/
+              git add -A sub/
+
+              if git diff --cached --quiet; then
+                echo "Generated subscriptions already match the latest published files."
+                pushed=true
+                break
+              fi
+
+              git commit -m "Update tested subscriptions and report [skip ci]"
               if git push origin "HEAD:${GITHUB_REF_NAME}"; then
                 pushed=true
                 break
               fi
-              echo "Push attempt ${attempt} raced with another update; fetching and retrying."
+
+              echo "Push attempt ${attempt} raced with another update; refreshing branch and retrying."
+              sleep 2
             done
+
+            rm -rf "$snapshot"
             if [[ "$pushed" != "true" ]]; then
-              echo "Could not publish after 3 attempts; no remote history was overwritten."
+              echo "Could not publish after 5 attempts; remote history was left intact."
               exit 1
             fi
           else
