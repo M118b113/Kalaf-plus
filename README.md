@@ -12,6 +12,9 @@ The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https
 
 Remarks are replaced with country flags. Subscription files are Base64; matching `*-plain.txt` files are plain URI lists. `sub/report.json` records per-node TCP/Xray timings, HTTP statuses, errors, country, and acceptance reason.
 
+## Telegram rolling window
+Every run starts from the newest public post in each channel and reads backward through at most the latest 50 pages per channel. The window is recalculated from the newest page on every run: if 5 new pages appear, the next run contains those 5 new pages plus the newest 45 previously covered pages, while the 5 oldest pages fall outside the window. Pages outside the latest 50 are not processed. Per-channel page IDs and counts are recorded in `sub/report.json`.
+
 ## Duplicate prevention
 Before country filtering and Xray checks, the collector removes entries with the same effective Xray outbound configuration. It ignores display remarks and URI query ordering, and compares resolved destination IPs when available. The same UUID on different servers is retained; configurations with different effective transport or security settings are not merged. The report records `semantic_duplicates` and `unique_configs`.
 
