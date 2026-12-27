@@ -19,7 +19,7 @@ python -m pip install -r requirements.txt
 python collector.py
 ```
 
-GitHub Actions runs every two hours at minute 17 UTC, and supports manual dispatch.
+GitHub Actions runs every hour at minute 17 UTC, and supports manual dispatch.
 
 ## Notes
 Country is inferred from server IP geolocation and can be inaccurate. GeoIP failures are recorded in `sub/report.json`; if every lookup fails, the workflow fails rather than publishing an empty result as a successful run. Only globally routable IP addresses are eligible for TCP and Xray checks. Only Germany is allowed. Xray latency is measured from the GitHub runner through the proxy; it is not a user's local ping. Unsupported URI formats are reported separately and are not automatically declared dead. This initial implementation does not include Check-host's Iran-node test; do not interpret runner checks as VLESS handshakes from Iran.
