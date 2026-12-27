@@ -7,7 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OUT=Path("sub"); OUT.mkdir(exist_ok=True)
-TG_SOURCES=["persianvpnhub","getthiskeynow","Outline_ir","SimChin_ir"]
+TG_SOURCES=["persianvpnhub","getthiskeynow","Outline_ir","SimChin_ir","kalafbooster"]
+UNTESTED_TG_SOURCES={"kalafbooster"}
 SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
@@ -182,6 +183,17 @@ def dedupe_nodes(nodes, use_resolved_ip=False):
   seen.add(key); unique.append(node)
  return unique,duplicates
 
+def split_untested_nodes(nodes, untested_ids):
+ # Nodes from explicitly bypassed sources skip TCP, GeoIP, and Xray checks.
+ bypassed=[n for n in nodes if n["id"] in untested_ids]
+ checked=[n for n in nodes if n["id"] not in untested_ids]
+ return checked,bypassed
+
+def merge_final_nodes(accepted, untested):
+ # Keep checked/accepted entries first so they win when a bypassed entry is
+ # semantically identical. Different effective Xray outbounds remain distinct.
+ return dedupe_nodes(list(accepted)+list(untested))
+
 def is_public_ip(value):
  try:
   return ipaddress.ip_address(value).is_global
@@ -350,11 +362,12 @@ def write_sub(name,links):
    candidate=candidate.strip()
    candidate=re.sub(r'\\\\[rn]+["\\']?
 def main():
- started=time.time(); errors=[]; raw=[]
+ started=time.time(); errors=[]; raw=[]; bypass_raw=[]
  telegram_stats={}
  for channel in TG_SOURCES:
   telegram_links,telegram_errors,channel_stats=telegram(channel)
   raw+=telegram_links; errors+=telegram_errors
+  if channel in UNTESTED_TG_SOURCES: bypass_raw+=telegram_links
   telegram_stats[channel]=channel_stats
   if channel_stats["posts_seen"]==0:
    errors.append(f"telegram source @{channel}: no public posts were parsed; check that the username is a public channel")
@@ -368,13 +381,21 @@ def main():
   key=u.split("#",1)[0]
   if key in seen: dup+=1; continue
   seen.add(key); unique.append(u)
- nodes=[]; unsupported=[]
+ bypass_ids=set()
+ for line in bypass_raw:
+  u=clean_uri(line)
+  if not u: continue
+  try: bypass_ids.add(parse(u)["id"])
+  except Exception: pass
+ all_nodes=[]; unsupported=[]
  for u in unique:
-  try: nodes.append(parse(u))
+  try: all_nodes.append(parse(u))
   except Exception as e: unsupported.append({"uri":u[:180],"error":f"{type(e).__name__}: {e}"})
- parsed_count=len(nodes)
+ parsed_count=len(all_nodes)
+ nodes,bypass_nodes=split_untested_nodes(all_nodes,bypass_ids)
  with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool: nodes=list(pool.map(tcp,nodes))
  nodes,semantic_duplicates=dedupe_nodes(nodes,use_resolved_ip=True)
+ all_unique_nodes,all_unique_semantic_duplicates=dedupe_nodes(nodes+bypass_nodes)
  ipmap={n["ip"]:1 for n in nodes if n.get("tcp_ok") and n.get("ip")}
  geos,geo_errors=geo(list(ipmap))
  for n in nodes:
@@ -382,11 +403,18 @@ def main():
  candidates=[n for n in nodes if n["tcp_ok"] and n["country"] in FLAGS]
  with concurrent.futures.ThreadPoolExecutor(max_workers=min(16,max(1,len(candidates)))) as pool: tested=list(pool.map(real_test,candidates))
  accepted=[n for n in tested if n.get("xray_ok")]
+ final_nodes,final_semantic_duplicates=merge_final_nodes(accepted,bypass_nodes)
+ accepted_ids={n["id"] for n in accepted}
+ final_ids={n["id"] for n in final_nodes}
+ bypass_node_ids={n["id"] for n in bypass_nodes}
+ final_links=[]
+ for n in final_nodes:
+  final_links.append(flag_link(n["uri"],n.get("flag")) if n["id"] in accepted_ids else n["uri"])
  by={"vless":[],"vmess":[]}
  for n in sorted(accepted,key=lambda x:x.get("xray_avg_ms") or 10**9): by[n["protocol"]].append(flag_link(n["uri"],n["flag"]))
- write_sub("vless-all",by["vless"]); write_sub("vmess-all",by["vmess"]); write_sub("mix-all",by["vless"]+by["vmess"])
- # All collected, semantically unique VLESS/VMess configs, regardless of TCP/Xray/country acceptance.
- write_sub("all-unique",[n["uri"] for n in nodes])
+ write_sub("vless-all",by["vless"]); write_sub("vmess-all",by["vmess"]); write_sub("mix-all",final_links)
+ # All parsed, semantically unique VLESS/VMess configs, including bypassed-source entries.
+ write_sub("all-unique",[n["uri"] for n in all_unique_nodes])
  under=[n for n in accepted if n["protocol"]=="vless" and n.get("xray_avg_ms") is not None and n["xray_avg_ms"]<300]
  write_sub("vless-under-300ms",[flag_link(n["uri"],n["flag"]) for n in sorted(under,key=lambda x:x["xray_avg_ms"])])
  country_stats={}
@@ -403,10 +431,12 @@ def main():
    write_sub(f"{proto}-{cc.lower()}",[flag_link(n["uri"],flag) for n in selected])
  (OUT/"unsupported.json").write_text(json.dumps(unsupported,ensure_ascii=False,indent=2))
  details=[]
- for n in nodes:
-  details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n in accepted,"reason":"accepted" if n in accepted else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks"})
+ for n in nodes+bypass_nodes:
+  is_bypassed=n["id"] in bypass_node_ids
+  reason=("source bypass: appended without TCP/GeoIP/Xray checks" if is_bypassed else "accepted" if n["id"] in accepted_ids else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks")
+  details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n["id"] in accepted_ids,"tested":not is_bypassed,"included_in_final":n["id"] in final_ids,"source_bypassed":is_bypassed,"reason":reason})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(nodes),"all_unique_subscription":len(nodes),"semantic_duplicates":semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True,"untested_telegram_sources":sorted(UNTESTED_TG_SOURCES)},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(all_unique_nodes),"all_unique_subscription":len(all_unique_nodes),"semantic_duplicates":semantic_duplicates+all_unique_semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"unverified_source_configs":len(bypass_nodes),"unverified_added_to_final":sum(1 for n in final_nodes if n["id"] not in accepted_ids),"final_subscription":len(final_nodes),"final_subscription_semantic_duplicates":final_semantic_duplicates,"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
  # Never report a healthy-looking empty run when GeoIP failed for every public IP.
