@@ -35,3 +35,6 @@ GitHub Actions runs every three hours at minute 17 UTC, and supports manual disp
 
 ## Notes
 Country is inferred from server IP geolocation and can be inaccurate. GeoIP failures are recorded in `sub/report.json`; if every lookup fails, the workflow fails rather than publishing an empty result as a successful run. Only globally routable IP addresses are eligible for TCP and Xray checks. Only Germany is allowed. Xray latency is measured from the GitHub runner through the proxy; it is not a user's local ping. Unsupported URI formats are reported separately and are not automatically declared dead. This initial implementation does not include Check-host's Iran-node test; do not interpret runner checks as VLESS handshakes from Iran.
+
+## KalafBooster channel extraction
+The collector scans the latest 50 public pages of `@kalafbooster`. Its VLESS/VMess entries are appended to the final mixed subscription without TCP, GeoIP, or Xray checks. The Telegram parser also recovers a URL-encoded VMess URI when it is concatenated into a VLESS remark. These entries are still syntax-parsed and deduplicated.
