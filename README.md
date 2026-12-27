@@ -5,6 +5,9 @@ A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiske
 ## Telegram sources
 The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https://t.me/s/getthiskeynow`, and `https://t.me/s/Outline_ir`, and `https://t.me/s/SimChin_ir` independently. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
 
+## All collected unique subscription
+`sub/all-unique.txt` is a Base64 subscription containing every parsed, semantically unique VLESS/VMess configuration collected from all configured Telegram and raw subscription sources. It is not limited by the Germany country filter or Xray acceptance; TCP/Xray-failed configurations are included. `sub/all-unique-plain.txt` contains the same entries as plain URI lines. Unsupported URI formats that cannot be parsed as VLESS/VMess are excluded and listed in `sub/unsupported.json`.
+
 ## Checks
 1. TCP connect (4s timeout, 100 workers).
 2. Real Xray proxy checks against https://www.instagram.com/ (8s each). Germany uses 5 attempts with at least 3 successes. Xray is started once per node and reused for all probes.
