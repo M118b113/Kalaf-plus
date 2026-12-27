@@ -80,6 +80,31 @@ class TelegramParserTests(unittest.TestCase):
         self.assertEqual(parser.posts[0]["id"], 986)
         self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
 
+    def test_parser_captures_uri_when_telegram_wrapper_closes_early(self):
+        html = """
+        <div class="tgme_widget_message" data-post="kalafbooster/985">
+          <div class="tgme_widget_message_text"></div>
+          <p>vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls</p>
+        </div>
+        """
+        parser = collector.TelegramPostParser("kalafbooster")
+        parser.feed(html)
+        parser.close()
+        body = "".join(parser.posts[0]["parts"])
+        self.assertIn("vless://", body)
+
+    def test_extract_telegram_uris_recovers_embedded_url_encoded_vmess(self):
+        payload = "eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9"
+        mixed = (
+            "vless://11111111-1111-4111-8111-111111111111@example.com:443"
+            "?security=tls#%40outline\\\\_irvmess%3A%2F%2F" + payload + "%D9%85"
+        )
+        found = collector.extract_telegram_uris(mixed)
+        self.assertEqual(len(found), 2)
+        self.assertTrue(found[0].startswith("vless://"))
+        self.assertTrue(found[1].startswith("vmess://"))
+        self.assertEqual(collector.parse_vmess(found[1])[0], "example.com")
+
     def test_void_html_tags_do_not_end_message_text(self):
         html = """
         <div class="tgme_widget_message" data-post="persianvpnhub/123">
