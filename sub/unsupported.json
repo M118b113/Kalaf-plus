@@ -1,14 +1,14 @@
 [
   {
-    "uri": "vless://1ab7dd17-ff26-4120-805b-cea0f4ee…»\\n",
+    "uri": "vless://1ab7dd17-ff26-4120-805b-cea0f4ee…»",
     "error": "ValueError: invalid VLESS URI"
   },
   {
-    "uri": "vless://2567e2e0-8d4c-4c51-aee9-5d1f36024472@#@Simchin_iR📮",
+    "uri": "vless://2567e2e0-8d4c-4c51-aee9-5d1f36024472@#@Simchin_iR",
     "error": "ValueError: invalid VLESS URI"
   },
   {
-    "uri": "vless://45ceaca9-30f4-4035-85b7-8f83493911d8@#@Simchin_iR📮",
+    "uri": "vless://45ceaca9-30f4-4035-85b7-8f83493911d8@#@Simchin_iR",
     "error": "ValueError: invalid VLESS URI"
   },
   {
