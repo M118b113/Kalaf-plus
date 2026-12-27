@@ -105,6 +105,20 @@ class TelegramParserTests(unittest.TestCase):
         self.assertTrue(found[1].startswith("vmess://"))
         self.assertEqual(collector.parse_vmess(found[1])[0], "example.com")
 
+    def test_six_links_with_breaks_encoded_vmess_and_duplicate_anchor(self):
+        links = [f"vless://11111111-1111-4111-8111-111111111111@node{i}.example.com:443#tag" for i in range(5)]
+        payload = "eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9"
+        body = (links[0] + "<br/>" + links[1] + links[2] + "<br>" + links[3]
+                + "vmess%3A%2F%2F" + payload + "%D9%85" + links[4]
+                + f'<a href="{links[0]}">Duplicate</a>')
+        page = ('<div class="tgme_widget_message" data-post="kalafbooster/7">'
+                f'<div class="tgme_widget_message_text">{body}</div></div>')
+        with patch.object(collector, "fetch", side_effect=[page, ""]):
+            result, errors, stats = collector.telegram("kalafbooster")
+        self.assertEqual(errors, [])
+        self.assertEqual(result, links[:4] + ["vmess://" + payload, links[4]])
+        self.assertEqual((stats["vless_links"], stats["vmess_links"]), (5, 1))
+
     def test_void_html_tags_do_not_end_message_text(self):
         html = """
         <div class="tgme_widget_message" data-post="persianvpnhub/123">
