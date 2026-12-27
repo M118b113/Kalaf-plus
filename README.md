@@ -12,6 +12,9 @@ The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https
 
 Remarks are replaced with country flags. Subscription files are Base64; matching `*-plain.txt` files are plain URI lists. `sub/report.json` records per-node TCP/Xray timings, HTTP statuses, errors, country, and acceptance reason.
 
+## Duplicate prevention
+Before country filtering and Xray checks, the collector removes entries with the same effective Xray outbound configuration. It ignores display remarks and URI query ordering, and compares resolved destination IPs when available. The same UUID on different servers is retained; configurations with different effective transport or security settings are not merged. The report records `semantic_duplicates` and `unique_configs`.
+
 ## Run
 Requires Python 3.11+, Xray-core and curl on PATH. The workflow verifies the downloaded Xray release archive against the SHA-256 digest published by GitHub Releases:
 ```sh
