@@ -248,8 +248,12 @@ class CountryPolicyTests(unittest.TestCase):
         self.assertEqual(collector.country_test_policy("DE"),
                          {"attempts": collector.TESTS, "minimum_successes": collector.MIN_OK})
 
-    def test_only_germany_is_allowed(self):
-        self.assertEqual(set(collector.FLAGS), {"DE"})
+    def test_germany_and_turkey_are_allowed(self):
+        self.assertEqual(set(collector.FLAGS), {"DE", "TR"})
+
+    def test_turkey_uses_default_threshold(self):
+        self.assertEqual(collector.country_test_policy("TR"),
+                         {"attempts": collector.TESTS, "minimum_successes": collector.MIN_OK})
 
 class GeoProviderTests(unittest.TestCase):
     def test_country_is_bulk_response_maps_ip_to_country(self):
