@@ -1,0 +1,99 @@
+name: Independent relay subscription checks
+on:
+  push:
+    paths:
+      - "relay_checker.py"
+      - "tests/test_relay_checker.py"
+      - ".github/workflows/relay-check.yml"
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: relay-subscription-check
+  cancel-in-progress: false
+jobs:
+  relay-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install verified Xray release and curl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl unzip
+          python - <<'PY'
+          import hashlib, json, os, urllib.request
+          req = urllib.request.Request(
+              "https://api.github.com/repos/XTLS/Xray-core/releases/latest",
+              headers={"Accept": "application/vnd.github+json",
+                       "Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+          with urllib.request.urlopen(req, timeout=20) as response:
+              release = json.load(response)
+          asset = next((a for a in release["assets"]
+                        if a["name"] == "Xray-linux-64.zip"), None)
+          if not asset or not asset.get("digest", "").startswith("sha256:"):
+              raise SystemExit("Latest Xray release has no SHA-256 asset digest.")
+          urllib.request.urlretrieve(asset["browser_download_url"], "/tmp/xray.zip")
+          actual = hashlib.sha256(open("/tmp/xray.zip", "rb").read()).hexdigest()
+          if actual != asset["digest"].split(":", 1)[1]:
+              raise SystemExit("Xray archive SHA-256 mismatch.")
+          print("Verified Xray", release["tag_name"], actual)
+          PY
+          mkdir -p "$HOME/.local/bin"
+          unzip -o /tmp/xray.zip xray -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/xray"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Test all unique configs through the relay
+        id: relay
+        env:
+          XRAY_RELAY_URI: ${{ secrets.XRAY_RELAY_URI }}
+          RELAY_XRAY_TESTS: "5"
+          RELAY_MIN_SUCCESSES: "2"
+          RELAY_WORKERS: "16"
+          RELAY_XRAY_TIMEOUT: "5"
+        run: python relay_checker.py
+      - name: Publish independent relay outputs and report
+        if: always() && steps.relay.outcome != 'cancelled' && hashFiles('sub/relay-report.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          snapshot="$(mktemp -d)"
+          mkdir -p "$snapshot/sub"
+          cp sub/relay-report.json "$snapshot/sub/"
+          for file in relay-checked.txt relay-checked-plain.txt; do
+            if [[ -f "sub/$file" ]]; then cp "sub/$file" "$snapshot/sub/"; fi
+          done
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard FETCH_HEAD
+            cp -a "$snapshot/sub/." sub/
+            git add sub/relay-report.json
+            for file in relay-checked.txt relay-checked-plain.txt; do
+              if [[ -f "sub/$file" ]]; then git add "sub/$file"; fi
+            done
+            if git diff --cached --quiet; then
+              pushed=true
+              break
+            fi
+            git commit -m "Update independent relay-checked subscription [skip ci]"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              pushed=true
+              break
+            fi
+            sleep 2
+          done
+          rm -rf "$snapshot"
+          if [[ "$pushed" != "true" ]]; then
+            echo "Could not publish relay outputs after 5 attempts."
+            exit 1
+          fi
