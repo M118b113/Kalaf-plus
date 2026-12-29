@@ -52,8 +52,20 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Check whether relay secret is configured
+        id: relay_secret
+        env:
+          XRAY_RELAY_URI: ${{ secrets.XRAY_RELAY_URI }}
+        run: |
+          if [[ -n "$XRAY_RELAY_URI" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Add XRAY_RELAY_URI in repository Actions secrets to enable chained checks."
+          fi
       - name: Test all unique configs through the relay
         id: relay
+        if: steps.relay_secret.outputs.available == 'true'
         env:
           XRAY_RELAY_URI: ${{ secrets.XRAY_RELAY_URI }}
           RELAY_XRAY_TESTS: "5"
@@ -61,6 +73,30 @@ jobs:
           RELAY_WORKERS: "16"
           RELAY_XRAY_TIMEOUT: "5"
         run: python relay_checker.py
+      - name: Record that relay checks are awaiting the secret
+        if: steps.relay_secret.outputs.available != 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+          Path("sub").mkdir(exist_ok=True)
+          report = {
+              "generated_at": datetime.now(timezone.utc).isoformat(),
+              "mode": "independent_xray_chain_via_secret_relay",
+              "relay_status": "missing_secret",
+              "error": "Add the relay URI as the XRAY_RELAY_URI GitHub Actions Secret.",
+              "policy": {
+                  "attempts": 5,
+                  "minimum_successes": 2,
+                  "country_filter": None
+              },
+              "previous_subscription_preserved": True
+          }
+          Path("sub/relay-report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
       - name: Publish independent relay outputs and report
         if: always() && steps.relay.outcome != 'cancelled' && hashFiles('sub/relay-report.json') != ''
         run: |
