@@ -1,10 +1,10 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. The tested sources are filtered to Germany (DE); @kalafbooster is explicitly appended to the final mixed subscription without connection or Xray checks.
+A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. The tested sources are filtered to Germany (DE) and Turkey (TR); @kalafbooster is explicitly appended to the final mixed subscription without connection or Xray checks.
 
 ## Additional subscriptions
 
-The collector uses these direct feeds. The Germany filter and the two-of-five check apply to all of them. The report lists supported links before deduplication under `source_stats.subscriptions`.
+The collector uses these direct feeds. Results are geolocated and grouped into Germany and Turkey outputs. The Germany and Turkey country filter and the four-of-six Xray check apply to all of them. The report lists supported links before deduplication under `source_stats.subscriptions`.
 
 - [0xRadikal/Free-v2ray-Configs](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt)
 - [SoliSpirit/v2ray-configs](https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt)
