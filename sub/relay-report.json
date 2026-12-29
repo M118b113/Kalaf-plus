@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-29T12:44:00.215504+00:00",
+  "mode": "independent_xray_chain_via_secret_relay",
+  "source": "sub/all-unique-plain.txt",
+  "test_target": "https://www.instagram.com/",
+  "policy": {
+    "attempts": 5,
+    "minimum_successes": 2,
+    "workers": 16,
+    "timeout_seconds": 5.0,
+    "country_filter": null
+  },
+  "relay_status": "unavailable",
+  "previous_subscription_preserved": true,
+  "relay_tcp_preflight": {
+    "ok": true
+  },
+  "relay_preflight": [
+    {
+      "attempt": 1,
+      "ok": false,
+      "http_status": "000",
+      "elapsed_ms": 1925.39,
+      "curl_exit_code": 35,
+      "error": "curl: (35) TLS connect error: error:0A000126:SSL routines::unexpected eof while reading"
+    },
+    {
+      "attempt": 2,
+      "ok": false,
+      "http_status": "000",
+      "elapsed_ms": 1942.95,
+      "curl_exit_code": 35,
+      "error": "curl: (35) TLS connect error: error:0A000126:SSL routines::unexpected eof while reading"
+    }
+  ],
+  "error": "Relay preflight failed; no target configs were marked as rejected.",
+  "duration_seconds": 4.2
+}
