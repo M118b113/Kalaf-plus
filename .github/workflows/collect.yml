@@ -60,8 +60,8 @@ jobs:
           MAX_TELEGRAM_PAGES: "50"
           TCP_WORKERS: "100"
           TCP_TIMEOUT: "4"
-          XRAY_TESTS: "5"
-          XRAY_MIN_SUCCESSES: "2"
+          XRAY_TESTS: "6"
+          XRAY_MIN_SUCCESSES: "4"
           XRAY_TIMEOUT: "8"
       - name: Commit subscriptions and report
         if: always() && steps.collect.outcome == 'success'
