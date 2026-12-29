@@ -12,7 +12,17 @@ UNTESTED_TG_SOURCES={"kalafbooster"}
 SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
- "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt"]
+ "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt",
+ "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt",
+ "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
+ "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
+ "https://raw.githubusercontent.com/Sword-Saint69/VPNS/main/vpn_checked/alive.txt",
+ "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/all_servers.txt",
+ "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_plain_full.txt",
+ "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/Countrys/Germany.txt",
+ "https://raw.githubusercontent.com/10ium/VpnClashFaCollector/main/sub/all/mixed.txt",
+ "https://raw.githubusercontent.com/rekt0ro/ProxyRift/main/subscriptions/all.txt",
+ "https://raw.githubusercontent.com/linspisokobhod/linspisokobhod.github.io/main/sub/ALL.txt"]
 FLAGS={"DE":"🇩🇪"}
 PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","50")); WORKERS=int(os.getenv("TCP_WORKERS","100"))
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
@@ -399,9 +409,17 @@ def main():
   telegram_stats[channel]=channel_stats
   if channel_stats["posts_seen"]==0:
    errors.append(f"telegram source @{channel}: no public posts were parsed; check that the username is a public channel")
+ subscription_stats={}
  for url in SOURCES:
-  try: raw+=decode_sub(fetch(url)).splitlines()
-  except Exception as ex: errors.append(f"{url}: {type(ex).__name__}: {ex}")
+  try:
+   lines=decode_sub(fetch(url)).splitlines()
+   raw.extend(lines)
+   usable=sum(bool(clean_uri(line)) for line in lines)
+   subscription_stats[url]={"lines":len(lines),"supported_links":usable}
+   if not usable: errors.append(f"{url}: no supported links")
+  except Exception as ex:
+   subscription_stats[url]={"lines":0,"supported_links":0,"fetch_failed":True}
+   errors.append(f"{url}: {type(ex).__name__}: {ex}")
  unique=[]; seen=set(); dup=0
  for line in raw:
   u=clean_uri(line)
@@ -464,7 +482,7 @@ def main():
   reason=("source bypass: appended without TCP/GeoIP/Xray checks" if is_bypassed else "accepted" if n["id"] in accepted_ids else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks")
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n["id"] in accepted_ids,"tested":not is_bypassed,"included_in_final":n["id"] in final_ids,"source_bypassed":is_bypassed,"reason":reason})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True,"untested_telegram_sources":sorted(UNTESTED_TG_SOURCES)},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(all_unique_nodes),"all_unique_subscription":len(all_unique_nodes),"semantic_duplicates":semantic_duplicates+all_unique_semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"unverified_source_configs":len(bypass_nodes),"unverified_added_to_final":sum(1 for n in final_nodes if n["id"] not in accepted_ids),"final_subscription":len(final_nodes),"final_subscription_semantic_duplicates":final_semantic_duplicates,"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats,"subscriptions":subscription_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True,"untested_telegram_sources":sorted(UNTESTED_TG_SOURCES)},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(all_unique_nodes),"all_unique_subscription":len(all_unique_nodes),"semantic_duplicates":semantic_duplicates+all_unique_semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"unverified_source_configs":len(bypass_nodes),"unverified_added_to_final":sum(1 for n in final_nodes if n["id"] not in accepted_ids),"final_subscription":len(final_nodes),"final_subscription_semantic_duplicates":final_semantic_duplicates,"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
  # Never report a healthy-looking empty run when GeoIP failed for every public IP.

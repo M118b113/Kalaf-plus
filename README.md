@@ -1,6 +1,21 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the three configured public raw subscriptions. The tested sources are filtered to Germany (DE); @kalafbooster is explicitly appended to the final mixed subscription without connection or Xray checks.
+A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. The tested sources are filtered to Germany (DE); @kalafbooster is explicitly appended to the final mixed subscription without connection or Xray checks.
+
+## Additional subscriptions
+
+The collector uses these direct feeds. The Germany filter and the two-of-five check apply to all of them. The report lists supported links before deduplication under `source_stats.subscriptions`.
+
+- [0xRadikal/Free-v2ray-Configs](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt)
+- [SoliSpirit/v2ray-configs](https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt)
+- [barry-far/V2ray-Config](https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt)
+- [Sword-Saint69/VPNS](https://raw.githubusercontent.com/Sword-Saint69/VPNS/main/vpn_checked/alive.txt)
+- [MohammadBahemmat/V2ray-Collector](https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/all_servers.txt)
+- [Diversan313/apex-parser](https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_plain_full.txt)
+- [SoliSpirit/SolVPN](https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/Countrys/Germany.txt)
+- [10ium/VpnClashFaCollector](https://raw.githubusercontent.com/10ium/VpnClashFaCollector/main/sub/all/mixed.txt)
+- [rekt0ro/ProxyRift](https://raw.githubusercontent.com/rekt0ro/ProxyRift/main/subscriptions/all.txt)
+- [linspisokobhod/linspisokobhod.github.io](https://raw.githubusercontent.com/linspisokobhod/linspisokobhod.github.io/main/sub/ALL.txt)
 
 ## Telegram sources
 The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https://t.me/s/getthiskeynow`, `https://t.me/s/Outline_ir`, `https://t.me/s/SimChin_ir`, and `https://t.me/s/kalafbooster` independently. Each channel uses the latest 50-page rolling window. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
