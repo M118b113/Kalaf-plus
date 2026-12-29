@@ -4,7 +4,7 @@ A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiske
 
 ## Additional subscriptions
 
-The collector uses these direct feeds. Results are geolocated and grouped into Germany and Turkey outputs. The Germany and Turkey country filter and the four-of-six Xray check apply to all of them. The report lists supported links before deduplication under `source_stats.subscriptions`.
+The collector uses these direct feeds. Results are geolocated and grouped into Germany and Turkey outputs. The Germany and Turkey country filter and the four-of-five Xray check apply to all of them. The report lists supported links before deduplication under `source_stats.subscriptions`.
 
 - [0xRadikal/Free-v2ray-Configs](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt)
 - [SoliSpirit/v2ray-configs](https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt)
@@ -28,7 +28,7 @@ The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https
 
 ## Checks
 1. TCP connect (4s timeout, 100 workers).
-2. Primary-path Xray checks against https://www.instagram.com/ (8s each). The primary workflow uses 6 attempts with at least 4 successes. Xray is started once per node and reused for all probes.
+2. Primary-path Xray checks against https://www.instagram.com/ (8s each). The primary workflow uses 5 attempts with at least 4 successes. Xray is started once per node and reused for all probes.
 3. `vless-under-300ms.txt` contains accepted VLESS nodes whose mean successful end-to-end runner check is strictly below 300ms.
 
 Remarks are replaced with country flags. Subscription files are Base64; matching `*-plain.txt` files are plain URI lists. `sub/report.json` records per-node TCP/Xray timings, HTTP statuses, errors, country, and acceptance reason.
