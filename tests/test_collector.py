@@ -244,6 +244,10 @@ class SemanticDeduplicationTests(unittest.TestCase):
 
 
 class CountryPolicyTests(unittest.TestCase):
+    def test_primary_xray_policy_is_four_of_five(self):
+        self.assertEqual(collector.TESTS, 5)
+        self.assertEqual(collector.MIN_OK, 4)
+
     def test_germany_uses_default_threshold(self):
         self.assertEqual(collector.country_test_policy("DE"),
                          {"attempts": collector.TESTS, "minimum_successes": collector.MIN_OK})
