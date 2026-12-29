@@ -52,16 +52,16 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Check whether relay secret is configured
+      - name: Check whether relay URI is available
         id: relay_secret
         env:
           XRAY_RELAY_URI: ${{ secrets.XRAY_RELAY_URI }}
         run: |
-          if [[ -n "$XRAY_RELAY_URI" ]]; then
+          if [[ -n "$XRAY_RELAY_URI" || -s ".github/relay/relay-uri.txt" ]]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Add XRAY_RELAY_URI in repository Actions secrets to enable chained checks."
+            echo "::notice::Configure XRAY_RELAY_URI or add .github/relay/relay-uri.txt."
           fi
       - name: Test all unique configs through the relay
         id: relay
@@ -72,7 +72,12 @@ jobs:
           RELAY_MIN_SUCCESSES: "2"
           RELAY_WORKERS: "16"
           RELAY_XRAY_TIMEOUT: "5"
-        run: python relay_checker.py
+        run: |
+          if [[ -z "$XRAY_RELAY_URI" ]]; then
+            XRAY_RELAY_URI="$(cat .github/relay/relay-uri.txt)"
+            export XRAY_RELAY_URI
+          fi
+          python relay_checker.py
       - name: Record that relay checks are awaiting the secret
         if: steps.relay_secret.outputs.available != 'true'
         run: |
