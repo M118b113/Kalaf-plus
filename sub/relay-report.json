@@ -1,17 +1,12 @@
 {
-  "generated_at": "2026-12-29T12:37:00.026217+00:00",
+  "generated_at": "2026-12-29T12:38:12.189496+00:00",
   "mode": "independent_xray_chain_via_secret_relay",
-  "source": "sub/all-unique-plain.txt",
-  "test_target": "https://www.instagram.com/",
+  "relay_status": "missing_secret",
+  "error": "Add the relay URI as the XRAY_RELAY_URI GitHub Actions Secret.",
   "policy": {
     "attempts": 5,
     "minimum_successes": 2,
-    "workers": 16,
-    "timeout_seconds": 5.0,
     "country_filter": null
   },
-  "relay_status": "missing_secret",
-  "previous_subscription_preserved": true,
-  "error": "Add the relay URI as the XRAY_RELAY_URI GitHub Actions Secret.",
-  "duration_seconds": 0.0
+  "previous_subscription_preserved": true
 }
