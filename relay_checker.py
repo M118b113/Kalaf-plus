@@ -182,6 +182,8 @@ def probe_outbounds(outbounds, attempts, timeout=RELAY_TIMEOUT):
                             "elapsed_ms": round(
                                 (time.perf_counter() - started) * 1000, 2
                             ),
+                            "curl_exit_code": response.returncode,
+                            "error": response.stderr.strip()[:300] if response.returncode else None,
                         })
                     except Exception as exc:
                         results.append({
@@ -288,6 +290,23 @@ def run():
         report.update(
             relay_status="invalid_relay_secret",
             error="The relay secret is not a valid supported VLESS/VMess URI with a public endpoint.",
+            duration_seconds=round(time.time() - started, 2),
+        )
+        write_report(report)
+        return 2
+
+    # Separate TCP reachability from Xray/TLS negotiation so the report
+    # distinguishes a blocked endpoint from a protocol/configuration failure.
+    try:
+        with socket.create_connection(
+            (relay_node["ip"], relay_node["port"]), timeout=5
+        ):
+            report["relay_tcp_preflight"] = {"ok": True}
+    except OSError as exc:
+        report.update(
+            relay_status="unavailable",
+            relay_tcp_preflight={"ok": False, "error": type(exc).__name__},
+            error="Relay TCP endpoint is not reachable from the GitHub runner.",
             duration_seconds=round(time.time() - started, 2),
         )
         write_report(report)
