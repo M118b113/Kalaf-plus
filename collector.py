@@ -23,7 +23,7 @@ SOURCES=[
  "https://raw.githubusercontent.com/10ium/VpnClashFaCollector/main/sub/all/mixed.txt",
  "https://raw.githubusercontent.com/rekt0ro/ProxyRift/main/subscriptions/all.txt",
  "https://raw.githubusercontent.com/linspisokobhod/linspisokobhod.github.io/main/sub/ALL.txt"]
-FLAGS={"DE":"🇩🇪"}
+FLAGS={"DE":"🇩🇪","TR":"🇹🇷"}
 PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","50")); WORKERS=int(os.getenv("TCP_WORKERS","100"))
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
 MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","2")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
