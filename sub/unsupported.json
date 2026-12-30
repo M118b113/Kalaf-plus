@@ -12,10 +12,6 @@
     "error": "ValueError: invalid VLESS URI"
   },
   {
-    "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
     "uri": "vless://a90c264d-3853-4eef-9a3d-628b2d02d15e.67.176.60:443?encryption=none&security=tls&sni=3-M19.SoUtH-afRIcA.CCwu.Cc&fp=chrome&type=ws&host=3-m19.south-afriCa.Ccwu.Cc&path=/CjBjB",
     "error": "ValueError: invalid VLESS URI"
   },
@@ -36,6 +32,10 @@
     "error": "ValueError: invalid VLESS URI"
   },
   {
+    "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
+    "error": "ValueError: invalid VLESS URI"
+  },
+  {
     "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@136.176.125.8:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🎅2@oneclickvpnkeys",
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
   },
@@ -44,35 +44,11 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (93) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@147.90.31.24:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶9@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@149.7.16.108:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶43@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
     "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@151.245.168.3:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🎅97@oneclickvpnkeys",
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
   },
   {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@158.173.134.208:1270?allowInsecure=1&encryption=auto&security=tls&type=tcp#🥶32@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@158.173.134.208:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶36@oneclickvpnkeys",
-    "error": "Error: Invalid base64-encoded string: number of data characters (93) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@169.197.141.169:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🎅96@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@172.99.189.60:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶64@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@178.93.91.17:1270?allowInsecure=1&encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶31@oneclickvpnkeys",
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
   },
   {
@@ -88,80 +64,12 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (93) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@38.114.120.212:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶44@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@38.114.120.221:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶45@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@38.114.120.242:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶62@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@38.114.120.97:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶68@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@82.153.62.171:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶2@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@82.23.165.69:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶12@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@82.23.165.71:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶3@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.82.61.17:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶33@oneclickvpnkeys",
-    "error": "Error: Invalid base64-encoded string: number of data characters (89) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.82.61.35:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶63@oneclickvpnkeys",
-    "error": "Error: Invalid base64-encoded string: number of data characters (89) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.82.61.69:11371?allowInsecure=1&encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶34@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.82.61.6:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶61@oneclickvpnkeys",
-    "error": "Error: Invalid base64-encoded string: number of data characters (89) cannot be 1 more than a multiple of 4"
-  },
-  {
     "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.82.61.78:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#☃️12@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.83.1.33:11371?allowInsecure=1&encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶75@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.83.1.42:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶96@oneclickvpnkeys",
-    "error": "Error: Invalid base64-encoded string: number of data characters (89) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.83.1.6:11371?allowInsecure=1&encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶73@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@87.83.1.8:1270?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶94@oneclickvpnkeys",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@89.222.112.196:1270?allowInsecure=1&encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶7@oneclickvpnkeys",
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
   },
   {
     "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@91.134.35.19:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🎅12@oneclickvpnkeys",
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe5 in position 0: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://5c040f1d-45db-43bd-8d46-e4950e433735@95.155.131.159:11371?encryption=auto&security=tls&sni=xmfhlpy.com&type=tcp#🥶6@oneclickvpnkeys",
-    "error": "Error: Invalid base64-encoded string: number of data characters (93) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://afb659e0-ffab-471e-b682-696f8c5b3c47@172.232.173.175:8881?encryption=auto&host=v53.emfast.top&path=/&security=none&type=ws#🚹98@v2ray_configs_pools",
@@ -192,10 +100,6 @@
     "error": "Error: Invalid base64-encoded string: number of data characters (413) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJhZGQiOiIyMy4xNjIuMjAwLjE5OCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0",
-    "error": "JSONDecodeError: Unterminated string starting at: line 1 column 340 (char 339)"
-  },
-  {
     "uri": "vmess://f8c8dc3d-0d37-46b0-8b34-a7232882fcfe@67.220.85.46:18000?encryption=auto&security=none&type=tcp#🎅93@oneclickvpnkeys",
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc7 in position 1: invalid continuation byte"
   },
@@ -204,67 +108,59 @@
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc7 in position 1: invalid continuation byte"
   },
   {
-    "uri": "vless://464a5541-f5b0-436c-8a6c-10c8e1a82f32@#%F0%9F%8C%8D254455%20%7C%20%E2%9A%A1%EF%B8%8FTelegram%20%3D%20t.me%2FSOSkeyNET",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
-    "uri": "vless://fb7c8fef-21bb-45cd…",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HqPCfh6YgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguOTMuMjEyLjk2IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
-    "error": "Error: Incorrect padding"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HqfCfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI2NC4yMDQuMTQ3LjE1IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
-    "error": "Error: Incorrect padding"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HsPCfh60gQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNjQuMzcuMjE2LjE3IiwgInBvcnQiOiAxMjcwLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-Hp_Cfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4Mi4xNTIuMTkyLjIxNyIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
     "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HsfCfh7sgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4Ny44Mi4yMDYuMTUiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HpvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNTQuNDcuMTkuMjYiLCAicG9ydCI6IDEyNzAsICJhaWQiOiAwLCAic2N5IjogImF1dG8iLCAi",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HqfCfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI2NC4yMDQuMTQ3LjQyIiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HqfCfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI2NC4yMDQuMTQ3LjYyIiwgInBvcnQiOiAxMjcwLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
     "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6wgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNDkuODguMjMuMjAyIiwgInBvcnQiOiAxODAwMCwgImlkIjogImY4YzhkYzNkLTBkMzctNDZi",
-    "error": "Error: Invalid base64-encoded string: number of data characters (317) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6wgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguODMuMTE0LjYyIiwgInBvcnQiOiAxMjcwLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrPCfh6cgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTIyLjEzMC42IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh6YgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguOTQuMjM3LjYiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
-    "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrPCfh6cgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTIyLjEzMC4xNSIsICJwb3J0IjogMTEzNzEsICJhaWQiOiAwLCAic2N5IjogImF1dG8i",
+    "error": "Error: Invalid base64-encoded string: number of data characters (357) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI0NS40My4xOTIuNjIiLCAicG9ydCI6IDEyNzAsICJhaWQiOiAwLCAic2N5IjogImF1dG8iLCAi",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTY0LjE3NS4xMTQiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRv",
+    "error": "Error: Invalid base64-encoded string: number of data characters (329) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTY0LjE3NS4xMzMiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRv",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICJKUDAzMjAwOS5zc2dyZWVuLm9yZyIsICJwb3J0IjogIjQ0MyIsICJ0eXBlIjogIm5vbmUiLCAi",
-    "error": "Error: Invalid base64-encoded string: number of data characters (381) cannot be 1 more than a multiple of 4"
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTY0LjE3NS4zMyIsICJwb3J0IjogMTEzNzEsICJhaWQiOiAwLCAic2N5IjogImF1dG8i",
+    "error": "Error: Invalid base64-encoded string: number of data characters (357) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJhZGQiOiAiMzguOTEuMTA3LjQ5IiwgImFpZCI6ICIwIiwgImFscG4iOiAiIiwgImZwIjogIiIsICJob3N0IjogIi8_VGVsZWdyYW0tLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQiLCAi",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI3Ni45LjEwOS40MiIsICJwb3J0IjogMTEzNzEsICJhaWQiOiAwLCAic2N5IjogImF1dG8iLCAi",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJhZGQiOiAiNjIuOTMuMTY2LjE3NCIsICJhaWQiOiAiMCIsICJhbHBuIjogIiIsICJmcCI6ICIiLCAiaG9zdCI6ICIiLCAiaWQiOiAiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwgImluc2VjdXJlIjog",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4Mi4xMTAuNDkuMTciLCAicG9ydCI6IDEyNzAsICJhaWQiOiAwLCAic2N5IjogImF1dG8iLCAi",
+    "error": "Error: Invalid base64-encoded string: number of data characters (353) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxMDQuMTkuMzIuMCIsICJwb3J0IjogNDQzLCAiaWQiOiAiOTNlYTQ4NmEtYmFkYS00MmE0LWFj",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJhZGQiOiAiNjcuMjIwLjg1LjQ2IiwgImFpZCI6ICIwIiwgImFscG4iOiAiIiwgImZwIjogIiIsICJob3N0IjogIiIsICJpZCI6ICJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCAiaW5zZWN1cmUiOiAi",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxOTMuMTUxLjE2MC4xNyIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJhZGQiOiAiODQuMTcuNDEuMiIsICJhaWQiOiAwLCAiaG9zdCI6ICIiLCAiaWQiOiAiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwgIm5ldCI6ICJ0Y3AiLCAicGF0aCI6ICIiLCAicG9ydCI6ICIxODAw",
-    "error": "Error: Invalid base64-encoded string: number of data characters (361) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://eyJzY3kiOiAiYXV0byIsICJ0bHMiOiAidGxzIiwgInBhdGgiOiAiL3RydXRoIiwgInBvcnQiOiAiNDQzIiwgImFkZCI6ICIxMDQuMjEuMy45OSIsICJwcyI6ICLwn4e68J-HuCBAVjJIVUJJUiB8INqp2KfZhtmB24zaryDYsdmI",
-    "error": "Error: Invalid base64-encoded string: number of data characters (401) cannot be 1 more than a multiple of 4"
+    "uri": "vmess://eyJhZGQiOiI2Mi42MC4xNDYuODMiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6Ii8/VGVsZWdyYW0tLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQiLCJpZCI6IjJlNTYx",
+    "error": "ValueError: invalid VMess host/port"
   }
 ]
