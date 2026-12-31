@@ -247,12 +247,13 @@ class MainSubscriptionRankingTests(unittest.TestCase):
     def make_node(self, node_id, latency):
         return {"id": node_id, "xray_avg_ms": latency}
 
-    def test_only_50_fastest_verified_nodes_are_selected(self):
-        nodes = [self.make_node(f"node-{i:02d}", 1000 - i) for i in range(60)]
+    def test_only_100_fastest_verified_nodes_are_selected(self):
+        self.assertEqual(collector.MAIN_SUB_LIMIT, 100)
+        nodes = [self.make_node(f"node-{i:02d}", 1000 - i) for i in range(120)]
         ranked = collector.rank_main_subscription(nodes)
-        self.assertEqual(len(ranked), 50)
-        self.assertEqual(ranked[0]["id"], "node-59")
-        self.assertEqual(ranked[-1]["id"], "node-10")
+        self.assertEqual(len(ranked), 100)
+        self.assertEqual(ranked[0]["id"], "node-119")
+        self.assertEqual(ranked[-1]["id"], "node-20")
 
     def test_nodes_without_measured_average_are_excluded(self):
         nodes = [self.make_node("fast", 90), self.make_node("unknown", None),

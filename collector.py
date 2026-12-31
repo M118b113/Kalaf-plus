@@ -28,7 +28,7 @@ FLAGS={"DE":"🇩🇪","TR":"🇹🇷"}
 PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","50")); WORKERS=int(os.getenv("TCP_WORKERS","100"))
 TCP_TIMEOUT=float(os.getenv("TCP_TIMEOUT","4")); TESTS=int(os.getenv("XRAY_TESTS","5"))
 MIN_OK=int(os.getenv("XRAY_MIN_SUCCESSES","4")); XRAY_TIMEOUT=float(os.getenv("XRAY_TIMEOUT","8"))
-MAIN_SUB_LIMIT=50
+MAIN_SUB_LIMIT=100
 XRAY=shutil.which("xray"); CURL=shutil.which("curl")
 TEST_URL="https://www.instagram.com/"
 ACCEPTED_HTTP={"200","204","301","302"}
@@ -459,7 +459,7 @@ def main():
  candidates=[n for n in nodes if n["tcp_ok"] and n["country"] in FLAGS]
  with concurrent.futures.ThreadPoolExecutor(max_workers=min(16,max(1,len(candidates)))) as pool: tested=list(pool.map(real_test,candidates))
  accepted=[n for n in tested if n.get("xray_ok")]
- # Publish only the 50 fastest verified nodes in the main mixed subscription.
+ # Publish only the 100 fastest verified nodes in the main mixed subscription.
  final_nodes=rank_main_subscription(accepted)
  final_semantic_duplicates=0  # accepted nodes were semantically deduplicated before testing
  accepted_ids={n["id"] for n in accepted}
@@ -492,7 +492,7 @@ def main():
  details=[]
  for n in nodes+bypass_nodes:
   is_bypassed=n["id"] in bypass_node_ids
-  reason=("source bypass: excluded from ranked main subscription (not Xray-tested)" if is_bypassed else f"accepted; main subscription rank {main_rank_by_id[n['id']]}" if n["id"] in main_rank_by_id else "accepted; outside top 50 latency ranking" if n["id"] in accepted_ids else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks")
+  reason=("source bypass: excluded from ranked main subscription (not Xray-tested)" if is_bypassed else f"accepted; main subscription rank {main_rank_by_id[n['id']]}" if n["id"] in main_rank_by_id else "accepted; outside top 100 latency ranking" if n["id"] in accepted_ids else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks")
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n["id"] in accepted_ids,"tested":not is_bypassed,"included_in_final":n["id"] in final_ids,"main_subscription_rank":main_rank_by_id.get(n["id"]),"source_bypassed":is_bypassed,"reason":reason})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
  report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats,"subscriptions":subscription_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True,"untested_telegram_sources":sorted(UNTESTED_TG_SOURCES)},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(all_unique_nodes),"all_unique_subscription":len(all_unique_nodes),"semantic_duplicates":semantic_duplicates+all_unique_semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"main_subscription_limit":MAIN_SUB_LIMIT,"main_subscription_count":len(final_nodes),"unverified_source_configs":len(bypass_nodes),"unverified_added_to_final":0,"final_subscription":len(final_nodes),"final_subscription_semantic_duplicates":final_semantic_duplicates,"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}

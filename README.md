@@ -1,6 +1,6 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. Tested sources are filtered to Germany (DE) and Turkey (TR). The main mixed subscription publishes only the 50 fastest Xray-verified configurations by average successful-probe latency; untested @kalafbooster entries are excluded.
+A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. Tested sources are filtered to Germany (DE) and Turkey (TR). The main mixed subscription publishes only the 100 fastest Xray-verified configurations by average successful-probe latency; untested @kalafbooster entries are excluded.
 
 ## Additional subscriptions
 
@@ -29,7 +29,7 @@ The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https
 ## Checks and main-subscription ranking
 1. TCP connect (4s timeout, 100 workers).
 2. Primary-path Xray checks against https://www.instagram.com/ (8s each). The primary workflow uses 5 attempts with at least 4 successes. Xray is started once per node and reused for all probes.
-3. `sub/mix-all.txt` and `sub/mix-all-plain.txt` contain at most 50 accepted, Xray-tested nodes, sorted by ascending `xray_avg_ms` (the mean latency of successful probes). Nodes without a measured average and untested-source entries are excluded. The report includes each node's `main_subscription_rank`, plus `main_subscription_limit` and `main_subscription_count`.
+3. `sub/mix-all.txt` and `sub/mix-all-plain.txt` contain at most 100 accepted, Xray-tested nodes, sorted by ascending `xray_avg_ms` (the mean latency of successful probes). Nodes without a measured average and untested-source entries are excluded. The report includes each node's `main_subscription_rank`, plus `main_subscription_limit` and `main_subscription_count`.
 4. `vless-under-300ms.txt` contains accepted VLESS nodes whose mean successful end-to-end runner check is strictly below 300ms.
 
 Remarks are replaced with country flags. Subscription files are Base64; matching `*-plain.txt` files are plain URI lists. `sub/report.json` records per-node TCP/Xray timings, HTTP statuses, errors, country, and acceptance reason.
@@ -53,7 +53,7 @@ GitHub Actions runs every three hours at minute 17 UTC, and supports manual disp
 Country is inferred from server IP geolocation and can be inaccurate. GeoIP failures are recorded in `sub/report.json`; if every lookup fails, the workflow fails rather than publishing an empty result as a successful run. Only globally routable IP addresses are eligible for TCP and Xray checks. The primary tested subscription allows Germany (DE) and Turkey (TR). Xray latency is measured from the GitHub runner through the proxy; it is not a user's local ping. Unsupported URI formats are reported separately and are not automatically declared dead. This initial implementation does not include Check-host's Iran-node test; do not interpret runner checks as VLESS handshakes from Iran.
 
 ## KalafBooster channel extraction
-The collector scans the latest 50 public pages of `@kalafbooster`. Its VLESS/VMess entries are appended to the final mixed subscription without TCP, GeoIP, or Xray checks. The Telegram parser also recovers a URL-encoded VMess URI when it is concatenated into a VLESS remark. These entries are still syntax-parsed and deduplicated.
+The collector scans the latest 50 public pages of `@kalafbooster` and syntax-parses its VLESS/VMess entries, including URL-encoded VMess URIs concatenated into VLESS remarks. Because these entries do not receive TCP, GeoIP, or Xray checks, they are excluded from the ranked main mixed subscription.
 
 ## Independent relay-checked subscription
 
