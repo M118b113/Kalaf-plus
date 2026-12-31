@@ -39,7 +39,7 @@ class TelegramParserTests(unittest.TestCase):
         html = """
         <div class="tgme_widget_message" data-post="Outline_ir/988">
           <div class="tgme_widget_message_text">
-            <pre>vmess://eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9</pre>
+            <pre>ss://YWVzLTI1Ni1nY206dGVzdA@example.com:443</pre>
           </div>
         </div>
         """
@@ -48,7 +48,7 @@ class TelegramParserTests(unittest.TestCase):
         parser.close()
         self.assertEqual(len(parser.posts), 1)
         self.assertEqual(parser.posts[0]["id"], 988)
-        self.assertIn("vmess://", "".join(parser.posts[0]["parts"]))
+        self.assertIn("ss://", "".join(parser.posts[0]["parts"]))
 
     def test_parser_supports_additional_public_channel(self):
         html = """
@@ -93,31 +93,31 @@ class TelegramParserTests(unittest.TestCase):
         body = "".join(parser.posts[0]["parts"])
         self.assertIn("vless://", body)
 
-    def test_extract_telegram_uris_recovers_embedded_url_encoded_vmess(self):
-        payload = "eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9"
+    def test_extract_telegram_uris_recovers_embedded_url_encoded_ss(self):
+        payload = "YWVzLTI1Ni1nY206dGVzdA@example.com:443"
         mixed = (
             "vless://11111111-1111-4111-8111-111111111111@example.com:443"
-            "?security=tls#%40outline\\\\_irvmess%3A%2F%2F" + payload + "%D9%85"
+            "?security=tls#%40outline\\\\_ir_ss%3A%2F%2F" + payload + "#%D9%85"
         )
         found = collector.extract_telegram_uris(mixed)
         self.assertEqual(len(found), 2)
         self.assertTrue(found[0].startswith("vless://"))
-        self.assertTrue(found[1].startswith("vmess://"))
-        self.assertEqual(collector.parse_vmess(found[1])[0], "example.com")
+        self.assertTrue(found[1].startswith("ss://"))
+        self.assertEqual(collector.parse_ss(found[1])[0], "example.com")
 
-    def test_six_links_with_breaks_encoded_vmess_and_duplicate_anchor(self):
+    def test_six_links_with_breaks_encoded_ss_and_duplicate_anchor(self):
         links = [f"vless://11111111-1111-4111-8111-111111111111@node{i}.example.com:443#tag" for i in range(5)]
-        payload = "eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9"
+        payload = "YWVzLTI1Ni1nY206dGVzdA@example.com:443"
         body = (links[0] + "<br/>" + links[1] + links[2] + "<br>" + links[3]
-                + "vmess%3A%2F%2F" + payload + "%D9%85" + links[4]
+                + "ss%3A%2F%2F" + payload + "#%D9%85" + links[4]
                 + f'<a href="{links[0]}">Duplicate</a>')
         page = ('<div class="tgme_widget_message" data-post="kalafbooster/7">'
                 f'<div class="tgme_widget_message_text">{body}</div></div>')
         with patch.object(collector, "fetch", side_effect=[page, ""]):
             result, errors, stats = collector.telegram("kalafbooster")
         self.assertEqual(errors, [])
-        self.assertEqual(result, links[:4] + ["vmess://" + payload, links[4]])
-        self.assertEqual((stats["vless_links"], stats["vmess_links"]), (5, 1))
+        self.assertEqual(result, links[:4] + ["ss://" + payload + "#م", links[4]])
+        self.assertEqual((stats["vless_links"], stats["ss_links"]), (5, 1))
 
     def test_void_html_tags_do_not_end_message_text(self):
         html = """
@@ -125,8 +125,8 @@ class TelegramParserTests(unittest.TestCase):
           <div class="tgme_widget_message_text">
             <b>VLESS</b><br/>
             <pre>vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls</pre>
-            <br><i>VMess</i>
-            <pre>vmess://eyJhZGQiOiJleGFtcGxlLmNvbSIsInBvcnQiOiI0NDMiLCJpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSJ9</pre>
+            <br><i>Shadowsocks</i>
+            <pre>ss://YWVzLTI1Ni1nY206dGVzdA@example.com:443</pre>
           </div>
         </div>
         """
@@ -136,7 +136,7 @@ class TelegramParserTests(unittest.TestCase):
         self.assertEqual(len(parser.posts), 1)
         body = "".join(parser.posts[0]["parts"])
         self.assertIn("vless://", body)
-        self.assertIn("vmess://", body)
+        self.assertIn("ss://", body)
         self.assertEqual(parser.text_depth, 0)
 
     def test_void_tags_inside_message_keep_later_posts_separate(self):
@@ -145,7 +145,7 @@ class TelegramParserTests(unittest.TestCase):
           <div class="tgme_widget_message_text">before<br/>vless://example.com:443</div>
         </div>
         <div class="tgme_widget_message" data-post="persianvpnhub/125">
-          <div class="tgme_widget_message_text">vmess://example.com</div>
+          <div class="tgme_widget_message_text">ss://example.com</div>
         </div>
         """
         parser = collector.TelegramPostParser()
@@ -153,7 +153,7 @@ class TelegramParserTests(unittest.TestCase):
         parser.close()
         self.assertEqual([p["id"] for p in parser.posts], [124, 125])
         self.assertIn("vless://", "".join(parser.posts[0]["parts"]))
-        self.assertIn("vmess://", "".join(parser.posts[1]["parts"]))
+        self.assertIn("ss://", "".join(parser.posts[1]["parts"]))
 
 class SemanticDeduplicationTests(unittest.TestCase):
     UUID = "11111111-1111-4111-8111-111111111111"

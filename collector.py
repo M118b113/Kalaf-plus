@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ConfigsHUB: collect VLESS/VMess, country-filter, TCP and real Xray checks."""
+"""ConfigsHUB: collect VLESS/Shadowsocks, country-filter, TCP and real Xray checks."""
 import base64, concurrent.futures, ipaddress, json, os, re, shutil, socket, subprocess
 import tempfile, time, urllib.parse, urllib.request, uuid
 from html.parser import HTMLParser
@@ -11,7 +11,7 @@ TG_SOURCES=["persianvpnhub","getthiskeynow","Outline_ir","SimChin_ir","kalafboos
 UNTESTED_TG_SOURCES={"kalafbooster"}
 SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
- "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
+ "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/ss.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt",
  "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt",
  "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
@@ -46,7 +46,7 @@ def fetch(url,timeout=18,retries=3):
 
 def decode_sub(s):
  s=s.strip()
- if re.search(r"(?i)(vless|vmess)://",s): return s
+ if re.search(r"(?im)^\s*(vless|ss)://",s): return s
  try: return base64.b64decode(re.sub(r"\s+","",s)+"="*(-len(re.sub(r"\s+","",s))%4)).decode("utf-8","replace")
  except Exception: return s
 
@@ -66,7 +66,7 @@ class TelegramPostParser(HTMLParser):
    self.current={"id":int(a["data-post"].rsplit("/",1)[1]),"parts":[]}
   if self.current is None: return
   href=a.get("href","")
-  if href.lower().startswith(("vless://","vmess://")): self.current["parts"].extend(["\n",href,"\n"])
+  if href.lower().startswith(("vless://","ss://")): self.current["parts"].extend(["\n",href,"\n"])
   if tag=="br": self.current["parts"].append("\n")
   if self.text_depth:
    if tag not in self.VOID_ELEMENTS: self.text_depth+=1
@@ -85,7 +85,7 @@ class TelegramPostParser(HTMLParser):
    if self.text_depth==0 and self.current is not None:
     self.current["parts"].append("\n")
  def handle_data(self,data):
-  if self.current is not None and (self.text_depth or re.search(r"(?i)(?:vless|vmess)://",data)):
+  if self.current is not None and (self.text_depth or re.search(r"(?i)(?<![a-z])(?:vless|ss)://",data)):
    self.current["parts"].append(data)
  def close(self):
   super().close()
@@ -96,20 +96,16 @@ class TelegramPostParser(HTMLParser):
 # This intentionally re-reads the latest window; pages that fall beyond it are excluded next run.
 def extract_telegram_uris(text):
  # Split before each scheme, even when the previous remark has no separator.
- text=re.sub(r"(?i)(?:vless://|vmess(?:://|%3a%2f%2f))",lambda m: "\n"+m.group(),text)
+ text=re.sub(r"(?i)(?:vless://|(?<!vme)(?<!vle)ss(?:://|%3a%2f%2f))",lambda m: "\n"+m.group(),text)
  found=[]
  for token in re.findall(r"""[^\s<>"']+""",text):
   if token.lower().startswith("vless://") and len(token)>8:
    found.append(token.rstrip("\\"))
    continue
-  payload=re.match(r"(?i)vmess(?:://|%3a%2f%2f)((?:[a-z0-9+/_-]|%2b|%2f|%3d|=)+)",token)
-  if payload:
-   candidate="vmess://"+urllib.parse.unquote(payload.group(1))
-   try:
-    parse_vmess(candidate)
-   except Exception:
-    continue
-   found.append(candidate)
+  if token.lower().startswith("ss%3a%2f%2f"):
+   token=urllib.parse.unquote(token)
+  if token.lower().startswith("ss://"):
+   found.append(token.rstrip("\\"))
  return found
 
 def telegram(channel="persianvpnhub"):
@@ -132,8 +128,8 @@ def telegram(channel="persianvpnhub"):
    candidates=[text]  # parts are already concatenated; scan each post only once
    for part in candidates:
     for match in extract_telegram_uris(part):
-     uri=urllib.parse.unquote(match.strip().strip("`'\\\"<>()[]{}.,;"))
-     if not re.match(r"(?i)^(vless|vmess)://",uri): continue
+     uri=(urllib.parse.unquote(match) if match.lower().startswith("vless://") else match).strip().strip("`'\\\"<>()[]{}.,;")
+     if not re.match(r"(?i)^(vless|ss)://",uri): continue
      if "pages.dev" in uri.lower() or "workers.dev" in uri.lower(): continue
      key=uri.split("#",1)[0]
      if key not in seen:
@@ -146,13 +142,13 @@ def telegram(channel="persianvpnhub"):
   previous_min=page_min
   if before==page_min: break
   before=page_min
- stats={"channel":channel,"pages_fetched":len(page_stats),"posts_seen":sum(x["posts"] for x in page_stats),"unique_links":len(out),"vless_links":sum(x.lower().startswith("vless://") for x in out),"vmess_links":sum(x.lower().startswith("vmess://") for x in out),"page_limit":PAGES,"page_details":page_stats}
+ stats={"channel":channel,"pages_fetched":len(page_stats),"posts_seen":sum(x["posts"] for x in page_stats),"unique_links":len(out),"vless_links":sum(x.lower().startswith("vless://") for x in out),"ss_links":sum(x.lower().startswith("ss://") for x in out),"page_limit":PAGES,"page_details":page_stats}
  if len(page_stats)>=PAGES: stats["page_limit_reached"]=True
  return out,errs,stats
 
 def clean_uri(s):
  s=s.strip().strip("`'\"<>()[]{}.,;")
- if not re.match(r"(?i)^(vless|vmess)://",s): return None
+ if not re.match(r"(?i)^(vless|ss)://",s): return None
  if "pages.dev" in s.lower() or "workers.dev" in s.lower(): return None
  return s
 
@@ -179,28 +175,49 @@ def parse_vless(uri):
  outbound={"protocol":"vless","settings":settings,"streamSettings":stream}
  return host,port,outbound
 
-def vmess_payload(uri):
- raw=uri.split("://",1)[1].split("#",1)[0]; raw += "="*(-len(raw)%4)
- o=json.loads(base64.b64decode(raw,altchars=b"-_",validate=True))
- o["net"]=o.get("net") or "tcp"
- if not all(o.get(k) for k in ("add","port","id","net")):
-  raise ValueError("missing required VMess field")
- return o
+def ss_decode(value):
+ raw=urllib.parse.unquote(value)
+ return base64.b64decode(raw+"="*(-len(raw)%4),altchars=b"-_",validate=True).decode()
 
-def parse_vmess(uri):
- o=vmess_payload(uri); host=o.get("add"); port=int(o.get("port",0))
- if not host or not port: raise ValueError("invalid VMess host/port")
- net=o.get("net","tcp"); stream={"network":net}
- if o.get("tls"):
-  stream.update(security="tls",tlsSettings={"serverName":o.get("sni") or o.get("host") or host})
- if net=="ws": stream["wsSettings"]={"path":o.get("path","/"),"headers":{"Host":o.get("host",host)}}
- elif net=="grpc": stream["grpcSettings"]={"serviceName":o.get("path","")}
- outbound={"protocol":"vmess","settings":{"address":host,"port":port,"id":o.get("id"),"security":o.get("scy","auto")},"streamSettings":stream}
- return host,port,outbound
+def parse_ss(uri):
+ body=uri[5:].split("#",1)[0]
+ address,_,query=body.partition("?")
+ if any(k.lower() not in ("type","encryption") or
+        v.lower() not in (("tcp","raw") if k.lower()=="type" else ("none",))
+        for k,v in urllib.parse.parse_qsl(query,keep_blank_values=True)):
+  raise ValueError("unsupported Shadowsocks transport or plugin")
+ if "@" in address:
+  auth,endpoint=address.rsplit("@",1)
+  auth=urllib.parse.unquote(auth) if ":" in auth else ss_decode(auth)
+ else:
+  auth,endpoint=ss_decode(address).rsplit("@",1)
+ method,_,password=auth.partition(":")
+ if not method or not password or not re.fullmatch("[a-zA-Z0-9-]+",method):
+  raise ValueError("invalid Shadowsocks credentials")
+ server=urllib.parse.urlsplit("//"+endpoint)
+ host,port=server.hostname,server.port
+ if not host or not port or server.path not in ("","/") or server.username is not None:
+  raise ValueError("invalid Shadowsocks endpoint")
+ settings={"address":host,"port":port,"method":method.lower(),"password":password}
+ return host,port,{"protocol":"shadowsocks","settings":settings}
+
+def ss_link(settings,remark):
+ host=settings["address"]
+ if ":" in host: host="["+host+"]"
+ method,password=settings["method"],settings["password"]
+ if method.startswith("2022-"):
+  auth=method+":"+urllib.parse.quote(password,safe="")
+ else:
+  auth=base64.urlsafe_b64encode((method+":"+password).encode()).decode().rstrip("=")
+ return f'ss://{auth}@{host}:{settings["port"]}'+remark
 
 def parse(uri):
  proto=uri.split(":",1)[0].lower()
- host,port,out=(parse_vless(uri) if proto=="vless" else parse_vmess(uri))
+ if proto=="vless": host,port,out=parse_vless(uri)
+ elif proto=="ss":
+  host,port,out=parse_ss(uri)
+  uri=ss_link(out["settings"],uri[uri.index("#"):] if "#" in uri else "")
+ else: raise ValueError("unsupported protocol")
  return {"uri":uri,"protocol":proto,"host":host,"port":port,"outbound":out,"id":uuid.uuid5(uuid.NAMESPACE_URL,uri.split("#",1)[0]).hex}
 
 def dedupe_nodes(nodes, use_resolved_ip=False):
@@ -397,16 +414,10 @@ def real_test(n):
  return n
 
 def flag_link(uri,flag):
- if uri.lower().startswith("vmess://"):
-  # v2rayNG decodes the entire suffix as Base64 and reads remarks from ps.
-  o=vmess_payload(uri)
-  o["ps"]=flag
-  payload=json.dumps(o,ensure_ascii=False,separators=(",",":")).encode()
-  return "vmess://"+base64.b64encode(payload).decode()
  return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
 
 def write_sub(name,links):
- # Keep complete VLESS/VMess URIs only; remove literal escaped line endings
+ # Keep complete VLESS/Shadowsocks URIs only; remove literal escaped line endings
  # and surrounding quotes that can leak in from Telegram post formatting.
  cleaned=[]; seen=set()
  for link in links:
@@ -414,16 +425,10 @@ def write_sub(name,links):
    candidate=candidate.strip()
    while candidate.endswith("\\n") or candidate.endswith("\\r"): candidate=candidate[:-2].rstrip()
    candidate=candidate.strip().strip(chr(96)).strip(chr(34)+chr(39)+"<>()[]{}.,;")
-   if not re.match(r"(?i)^(vless|vmess)://",candidate): continue
+   if not re.match(r"(?i)^(vless|ss)://",candidate): continue
    key=candidate.split("#",1)[0]
    if key in seen: continue
-   if candidate.lower().startswith("vmess://"):
-    # Raw source links in all-unique may also carry an external remark.
-    if name=="all-unique":
-     remark=urllib.parse.unquote(candidate.partition("#")[2])
-     candidate=flag_link(candidate,remark or vmess_payload(candidate).get("ps") or "VMess")
-    if "#" in candidate: raise ValueError("unexpected VMess fragment")
-    vmess_payload(candidate)
+   if candidate.startswith("ss://"): parse_ss(candidate)
    seen.add(key); cleaned.append(candidate)
  plain="\n".join(cleaned)+("\n" if cleaned else "")
  (OUT/f"{name}-plain.txt").write_text(plain)
@@ -490,22 +495,22 @@ def main():
  final_links=[]
  for n in final_nodes:
   final_links.append(flag_link(n["uri"],n.get("flag")) if n["id"] in accepted_ids else n["uri"])
- by={"vless":[],"vmess":[]}
+ by={"vless":[],"ss":[]}
  for n in sorted(accepted,key=lambda x:x.get("xray_avg_ms") or 10**9): by[n["protocol"]].append(flag_link(n["uri"],n["flag"]))
- write_sub("vless-all",by["vless"]); write_sub("vmess-all",by["vmess"]); write_sub("mix-all",final_links)
- # All parsed, semantically unique VLESS/VMess configs, including bypassed-source entries.
+ write_sub("vless-all",by["vless"]); write_sub("ss-all",by["ss"]); write_sub("mix-all",final_links)
+ # All parsed, semantically unique VLESS/Shadowsocks configs, including bypassed-source entries.
  write_sub("all-unique",[n["uri"] for n in all_unique_nodes])
  under=[n for n in accepted if n["protocol"]=="vless" and n.get("xray_avg_ms") is not None and n["xray_avg_ms"]<300]
  write_sub("vless-under-300ms",[flag_link(n["uri"],n["flag"]) for n in sorted(under,key=lambda x:x["xray_avg_ms"])])
  country_stats={}
  # Remove obsolete country-specific subscription files.
  for cc in ("tr","nl"):
-  for proto in ("vless","vmess"):
+  for proto in ("vless","ss"):
    for suffix in (".txt","-plain.txt"):
     (OUT/f"{proto}-{cc}{suffix}").unlink(missing_ok=True)
  for cc,flag in FLAGS.items():
   country_stats[cc]={}
-  for proto in ("vless","vmess"):
+  for proto in ("vless","ss"):
    selected=[n for n in accepted if n["country"]==cc and n["protocol"]==proto]
    country_stats[cc][proto]=len(selected)
    write_sub(f"{proto}-{cc.lower()}",[flag_link(n["uri"],flag) for n in selected])
@@ -516,7 +521,7 @@ def main():
   reason=("source bypass: excluded from ranked main subscription (not Xray-tested)" if is_bypassed else f"accepted; main subscription rank {main_rank_by_id[n['id']]}" if n["id"] in main_rank_by_id else "accepted; outside top 100 latency ranking" if n["id"] in accepted_ids else "TCP failed" if not n["tcp_ok"] else "country not allowed/unknown" if n.get("country") not in FLAGS else f"fewer than {n.get('xray_minimum_successes',MIN_OK)}/{n.get('xray_attempts_required',TESTS)} Xray checks")
   details.append({k:n.get(k) for k in ("id","protocol","host","port","ip","country","tcp_ok","tcp_ms","tcp_error","xray_successes","xray_avg_ms","xray_tests")} | {"accepted":n["id"] in accepted_ids,"tested":not is_bypassed,"included_in_final":n["id"] in final_ids,"main_subscription_rank":main_rank_by_id.get(n["id"]),"source_bypassed":is_bypassed,"reason":reason})
  successful=[n["xray_avg_ms"] for n in accepted if n.get("xray_avg_ms") is not None]
- report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats,"subscriptions":subscription_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True,"untested_telegram_sources":sorted(UNTESTED_TG_SOURCES)},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(all_unique_nodes),"all_unique_subscription":len(all_unique_nodes),"semantic_duplicates":semantic_duplicates+all_unique_semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"main_subscription_limit":MAIN_SUB_LIMIT,"main_subscription_count":len(final_nodes),"unverified_source_configs":len(bypass_nodes),"unverified_added_to_final":0,"final_subscription":len(final_nodes),"final_subscription_semantic_duplicates":final_semantic_duplicates,"vless":len(by["vless"]),"vmess":len(by["vmess"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
+ report={"generated_at":datetime.now(timezone.utc).isoformat(),"duration_seconds":round(time.time()-started,2),"schedule":"17 */3 * * * UTC","test_target":TEST_URL,"sources":[f"https://t.me/s/{channel}" for channel in TG_SOURCES]+SOURCES,"source_stats":{"telegram":telegram_stats,"subscriptions":subscription_stats},"telegram_window":{"mode":"latest_pages_rolling","max_pages_per_channel":PAGES,"restarts_from_latest_each_run":True,"older_pages_outside_window_excluded":True},"policy":{"countries":list(FLAGS),"default_xray_attempts":TESTS,"default_minimum_successes":MIN_OK,"country_overrides":{},"under_300ms_exclusive":True,"untested_telegram_sources":sorted(UNTESTED_TG_SOURCES)},"totals":{"raw_lines":len(raw),"unique_links":len(unique),"duplicates":dup,"parsed":parsed_count,"unique_configs":len(all_unique_nodes),"all_unique_subscription":len(all_unique_nodes),"semantic_duplicates":semantic_duplicates+all_unique_semantic_duplicates,"tcp_success":sum(n["tcp_ok"] for n in nodes),"country_candidates":len(candidates),"xray_tested":len(tested),"accepted":len(accepted),"main_subscription_limit":MAIN_SUB_LIMIT,"main_subscription_count":len(final_nodes),"unverified_source_configs":len(bypass_nodes),"unverified_added_to_final":0,"final_subscription":len(final_nodes),"final_subscription_semantic_duplicates":final_semantic_duplicates,"vless":len(by["vless"]),"ss":len(by["ss"]),"vless_under_300ms":len(under),"unsupported":len(unsupported)},"country_stats":country_stats,"latency_ms":{"mean_of_node_means":round(sum(successful)/len(successful),2) if successful else None,"min":min(successful) if successful else None,"max":max(successful) if successful else None},"errors":errors,"geo_errors":geo_errors,"nodes":details}
  (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report["totals"]))
  # Never report a healthy-looking empty run when GeoIP failed for every public IP.

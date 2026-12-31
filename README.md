@@ -1,6 +1,8 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. Tested sources are filtered to Germany (DE) and Turkey (TR). The main mixed subscription publishes only the 100 fastest Xray-verified configurations by average successful-probe latency; untested @kalafbooster entries are excluded.
+A subscription collector for VLESS and Shadowsocks. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. Tested sources are filtered to Germany (DE) and Turkey (TR). The main mixed subscription publishes only the 100 fastest Xray-verified configurations by average successful-probe latency; untested @kalafbooster entries are excluded.
+
+The dedicated Shadowsocks feed is `sub/ss-all.txt`. Country feeds are `sub/ss-de.txt` and `sub/ss-tr.txt`. Only plain TCP Shadowsocks links without plugins are supported.
 
 ## Additional subscriptions
 
@@ -8,6 +10,7 @@ The collector uses these direct feeds. Results are geolocated and grouped into G
 
 - [0xRadikal/Free-v2ray-Configs](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt)
 - [SoliSpirit/v2ray-configs](https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt)
+- [Shadowsocks](https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/ss.txt)
 - [barry-far/V2ray-Config](https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt)
 - [Sword-Saint69/VPNS](https://raw.githubusercontent.com/Sword-Saint69/VPNS/main/vpn_checked/alive.txt)
 - [MohammadBahemmat/V2ray-Collector](https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/all_servers.txt)
@@ -24,7 +27,7 @@ The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https
 `@kalafbooster` is still collected and syntax-parsed from its latest 50 public Telegram pages, but its entries are not eligible for `sub/mix-all.txt` because they have no TCP, GeoIP, or Xray measurements and therefore cannot be ranked by average latency. The report records these under `unverified_source_configs`; `unverified_added_to_final` is always zero for the ranked main subscription.
 
 ## All collected unique subscription
-`sub/all-unique.txt` is a Base64 subscription containing every parsed, semantically unique VLESS/VMess configuration collected from all configured Telegram and raw subscription sources. It is not limited by the Germany country filter or Xray acceptance; TCP/Xray-failed configurations are included. `sub/all-unique-plain.txt` contains the same entries as plain URI lines. Unsupported URI formats that cannot be parsed as VLESS/VMess are excluded and listed in `sub/unsupported.json`.
+`sub/all-unique.txt` is a Base64 subscription containing every parsed, semantically unique VLESS/Shadowsocks configuration collected from all configured Telegram and raw subscription sources. It is not limited by the Germany country filter or Xray acceptance; TCP/Xray-failed configurations are included. `sub/all-unique-plain.txt` contains the same entries as plain URI lines. Unsupported URI formats that cannot be parsed as VLESS/Shadowsocks are excluded and listed in `sub/unsupported.json`.
 
 ## Checks and main-subscription ranking
 1. TCP connect (4s timeout, 100 workers).
@@ -53,11 +56,11 @@ GitHub Actions runs every three hours at minute 17 UTC, and supports manual disp
 Country is inferred from server IP geolocation and can be inaccurate. GeoIP failures are recorded in `sub/report.json`; if every lookup fails, the workflow fails rather than publishing an empty result as a successful run. Only globally routable IP addresses are eligible for TCP and Xray checks. The primary tested subscription allows Germany (DE) and Turkey (TR). Xray latency is measured from the GitHub runner through the proxy; it is not a user's local ping. Unsupported URI formats are reported separately and are not automatically declared dead. This initial implementation does not include Check-host's Iran-node test; do not interpret runner checks as VLESS handshakes from Iran.
 
 ## KalafBooster channel extraction
-The collector scans the latest 50 public pages of `@kalafbooster` and syntax-parses its VLESS/VMess entries, including URL-encoded VMess URIs concatenated into VLESS remarks. Because these entries do not receive TCP, GeoIP, or Xray checks, they are excluded from the ranked main mixed subscription.
+The collector scans the latest 50 public pages of `@kalafbooster` and syntax-parses its VLESS/Shadowsocks entries, including URL-encoded Shadowsocks URIs concatenated into VLESS remarks. Because these entries do not receive TCP, GeoIP, or Xray checks, they are excluded from the ranked main mixed subscription.
 
 ## Independent relay-checked subscription
 
-A second workflow, `.github/workflows/relay-check.yml`, tests every semantically unique parsed entry in `sub/all-unique-plain.txt` through a separate VLESS/VMess relay. It uses Xray connection chaining via `streamSettings.sockopt.dialerProxy`; the target config is the exit hop and the secret relay is the upstream hop. The relay itself is preflight-tested before any target is judged. If the relay is unavailable, the run records the problem and preserves the previous relay subscription instead of marking all targets as failed.
+A second workflow, `.github/workflows/relay-check.yml`, tests every semantically unique parsed entry in `sub/all-unique-plain.txt` through a separate VLESS/Shadowsocks relay. It uses Xray connection chaining via `streamSettings.sockopt.dialerProxy`; the target config is the exit hop and the secret relay is the upstream hop. The relay itself is preflight-tested before any target is judged. If the relay is unavailable, the run records the problem and preserves the previous relay subscription instead of marking all targets as failed.
 
 This path is independent of the primary Germany/Turkey filter and does not change `sub/mix-all.txt`. It performs 5 HTTPS probes per unique target and accepts at least 2 successful probes. Results are ranked by successful-probe count and then median latency. Non-public or unresolved server addresses are skipped for safety. The relay URI is never committed to the repository or included in the report.
 

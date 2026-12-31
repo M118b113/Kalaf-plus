@@ -25,7 +25,7 @@ class RelayChainTests(unittest.TestCase):
 
     def test_existing_sockopt_is_preserved(self):
         target = {
-            "protocol": "vmess",
+            "protocol": "shadowsocks",
             "settings": {},
             "streamSettings": {"sockopt": {"tcpFastOpen": True}},
         }

@@ -289,7 +289,7 @@ def run():
     except Exception:
         report.update(
             relay_status="invalid_relay_secret",
-            error="The relay secret is not a valid supported VLESS/VMess URI with a public endpoint.",
+            error="The relay secret is not a valid supported VLESS/Shadowsocks URI with a public endpoint.",
             duration_seconds=round(time.time() - started, 2),
         )
         write_report(report)
@@ -432,7 +432,7 @@ def run():
         "accepted": len(accepted_nodes),
         "rejected": sum(1 for item in results if item.get("node") and not item["accepted"]),
         "vless": sum(1 for node in accepted_nodes if node["protocol"] == "vless"),
-        "vmess": sum(1 for node in accepted_nodes if node["protocol"] == "vmess"),
+        "ss": sum(1 for node in accepted_nodes if node["protocol"] == "ss"),
     }
     report["duration_seconds"] = round(time.time() - started, 2)
     write_report(report)
