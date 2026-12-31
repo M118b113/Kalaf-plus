@@ -179,9 +179,16 @@ def parse_vless(uri):
  outbound={"protocol":"vless","settings":settings,"streamSettings":stream}
  return host,port,outbound
 
-def parse_vmess(uri):
+def vmess_payload(uri):
  raw=uri.split("://",1)[1].split("#",1)[0]; raw += "="*(-len(raw)%4)
- o=json.loads(base64.b64decode(raw)); host=o.get("add"); port=int(o.get("port",0))
+ o=json.loads(base64.b64decode(raw,altchars=b"-_",validate=True))
+ o["net"]=o.get("net") or "tcp"
+ if not all(o.get(k) for k in ("add","port","id","net")):
+  raise ValueError("missing required VMess field")
+ return o
+
+def parse_vmess(uri):
+ o=vmess_payload(uri); host=o.get("add"); port=int(o.get("port",0))
  if not host or not port: raise ValueError("invalid VMess host/port")
  net=o.get("net","tcp"); stream={"network":net}
  if o.get("tls"):
@@ -389,7 +396,14 @@ def real_test(n):
  n.update(xray_tests=tests,xray_successes=len(good),xray_attempts_required=attempts,xray_attempts_completed=len(tests),xray_minimum_successes=minimum,xray_ok=len(good)>=minimum,xray_avg_ms=round(sum(x.get("elapsed_ms",0) for x in good)/len(good),2) if good else None,xray_reused_process=True)
  return n
 
-def flag_link(uri,flag): return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
+def flag_link(uri,flag):
+ if uri.lower().startswith("vmess://"):
+  # v2rayNG decodes the entire suffix as Base64 and reads remarks from ps.
+  o=vmess_payload(uri)
+  o["ps"]=flag
+  payload=json.dumps(o,ensure_ascii=False,separators=(",",":")).encode()
+  return "vmess://"+base64.b64encode(payload).decode()
+ return uri.split("#",1)[0]+"#"+urllib.parse.quote(flag,safe="")
 
 def write_sub(name,links):
  # Keep complete VLESS/VMess URIs only; remove literal escaped line endings
@@ -403,6 +417,13 @@ def write_sub(name,links):
    if not re.match(r"(?i)^(vless|vmess)://",candidate): continue
    key=candidate.split("#",1)[0]
    if key in seen: continue
+   if candidate.lower().startswith("vmess://"):
+    # Raw source links in all-unique may also carry an external remark.
+    if name=="all-unique":
+     remark=urllib.parse.unquote(candidate.partition("#")[2])
+     candidate=flag_link(candidate,remark or vmess_payload(candidate).get("ps") or "VMess")
+    if "#" in candidate: raise ValueError("unexpected VMess fragment")
+    vmess_payload(candidate)
    seen.add(key); cleaned.append(candidate)
  plain="\n".join(cleaned)+("\n" if cleaned else "")
  (OUT/f"{name}-plain.txt").write_text(plain)
