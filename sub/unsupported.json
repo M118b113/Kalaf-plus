@@ -108,67 +108,99 @@
     "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc7 in position 1: invalid continuation byte"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-Hp_Cfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4Mi4xNTIuMTkyLjE3NyIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-Hq_Cfh7cgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguOTIuNTguOCIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIsICJu",
+    "error": "Error: Invalid base64-encoded string: number of data characters (321) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrPCfh6cgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTIyLjEzMC42IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTY0LjE3NS4xMTQiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRv",
+    "error": "Error: Invalid base64-encoded string: number of data characters (329) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMTY0LjE3NS4xMzMiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRv",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIyMDIuNTAuMjUzLjUxIiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIyMDIuNTAuMjUzLjg3IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HsPCfh78gQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4OS40NC4xOTMuNTIiLCAicG9ydCI6ICI0NDMiLCAidHlwZSI6ICJub25lIiwgImlkIjogIjM0",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HsPCfh7cgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNDEuMTY0LjM0LjEwNSIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HtfCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMjIyLjIwMy4xNyIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI0NS4xNTkuMTMuMTUiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
     "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-Hp_Cfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxOTUuODYuNDIuMTQ0IiwgInBvcnQiOiAxMjcwLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
-    "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 18-19: invalid continuation byte"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HqPCfh6YgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguOTMuMjEyLjIwNiIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6ogQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI0NS4xNTkuMTMuMTciLCAicG9ydCI6ICIxMjcwIiwgImlkIjogIjVjMDQwZjFkLTQ1ZGItNDNi",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HrvCfh7kgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIyMDIuNTAuMjUzLjYwIiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6wgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNDkuODguMjMuMjAyIiwgInBvcnQiOiAxODAwMCwgImlkIjogImY4YzhkYzNkLTBkMzctNDZi",
+    "error": "Error: Invalid base64-encoded string: number of data characters (317) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6wgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguODMuMTE0LjYyIiwgInBvcnQiOiAxMjcwLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HsfCfh7sgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4Ny44Mi4yMDYuMTUiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI0MC4yNy4yMTYuMzUiLCAicG9ydCI6IDEyNzAsICJhaWQiOiAiMCIsICJzY3kiOiAiYXV0byIs",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzMuMjMyLjE4Mi4xNzAiLCAicG9ydCI6IDEyNzAsICJhaWQiOiAwLCAic2N5IjogImF1dG8i",
+    "error": "Error: Incorrect padding"
+  },
+  {
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzYuMTE2LjM0LjYiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
     "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuPCfh6wgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguODMuMTE0Ljk2IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxODUuMjMwLjIzMC42IiwgInBvcnQiOiAxMTM3MSwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh6YgQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzguOTQuMjM3LjYiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
-    "error": "Error: Invalid base64-encoded string: number of data characters (325) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI0MC4yNy4yMTYuNjIiLCAicG9ydCI6IDEyNzAsICJhaWQiOiAwLCAic2N5IjogImF1dG8iLCAi",
+    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIzOC4xMTAuMS4yNDYiLCAicG9ydCI6IDE4MDAwLCAiaWQiOiAiZjhjOGRjM2QtMGQzNy00NmIw",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICI4Mi4xMTAuNDkuMTciLCAicG9ydCI6IDEyNzAsICJhaWQiOiAwLCAic2N5IjogImF1dG8iLCAi",
-    "error": "Error: Invalid base64-encoded string: number of data characters (353) cannot be 1 more than a multiple of 4"
-  },
-  {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxMDQuMTcuMTM3LjEyNyIsICJwb3J0IjogNDQzLCAiaWQiOiAiNDdlYWIwZGUtOTdmOS00OWJl",
+    "uri": "vmess://eyJhZGQiOiAiMTM0LjE5NS4xOTYuMjExIiwgImFpZCI6ICIwIiwgImFscG4iOiAiIiwgImZwIjogIiIsICJob3N0IjogIi8_VGVsZWdyYW0tLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQi",
     "error": "Error: Incorrect padding"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxNzMuMjMyLjE4Mi4xMTQiLCAicG9ydCI6IDExMzcxLCAiYWlkIjogMCwgInNjeSI6ICJhdXRv",
-    "error": "Error: Incorrect padding"
+    "uri": "vmess://eyJhZGQiOiAiMTY5LjE5Ny4xNDIuMjIiLCAiYWlkIjogIjAiLCAiYWxwbiI6ICIiLCAiZnAiOiAiIiwgImhvc3QiOiAiIiwgImlkIjogImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsICJpbnNlY3VyZSI6",
+    "error": "Error: Invalid base64-encoded string: number of data characters (393) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIxOTMuMTUxLjE2MC4xNyIsICJwb3J0IjogMTI3MCwgImFpZCI6IDAsICJzY3kiOiAiYXV0byIs",
-    "error": "Error: Incorrect padding"
+    "uri": "vmess://eyJhZGQiOiAiMjMuMTYyLjIwMC4xOTgiLCAiYWlkIjogIjAiLCAiYWxwbiI6ICIiLCAiZnAiOiAiIiwgImhvc3QiOiAiIiwgImlkIjogImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsICJpbnNlY3VyZSI6",
+    "error": "Error: Invalid base64-encoded string: number of data characters (393) cannot be 1 more than a multiple of 4"
   },
   {
-    "uri": "vmess://eyJ2IjogIjIiLCAicHMiOiAi8J-HuvCfh7ggQFYySFVCSVIgfCDaqdin2YbZgduM2q8g2LHZiNiy2KfZhtmHIiwgImFkZCI6ICIzOC44Ni4xMzUuMTI3IiwgInBvcnQiOiAxMjcwLCAiYWlkIjogMCwgInNjeSI6ICJhdXRvIiwg",
+    "uri": "vmess://eyJhZGQiOiAiMzguMTEwLjEuMjQ2IiwgImFpZCI6ICIwIiwgImFscG4iOiAiIiwgImZwIjogIiIsICJob3N0IjogIiIsICJpZCI6ICJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCAiaW5zZWN1cmUiOiAi",
     "error": "Error: Incorrect padding"
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiAiMTQ5LjcuMTYuMjI4IiwgImFpZCI6ICIwIiwgImFscG4iOiBudWxsLCAiZnAiOiAiY2hyb21lIiwgImhvc3QiOiBudWxsLCAiaWQiOiAiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwgIm5h",
-    "error": "Error: Incorrect padding"
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiAiMjMuMTYyLjIwMC4xOTgiLCAiYWlkIjogIjAiLCAiYWxwbiI6ICIiLCAiZnAiOiAiIiwgImhvc3QiOiAiYXZnb2JlYXQub3JnIiwgImlkIjogImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIs",
-    "error": "Error: Invalid base64-encoded string: number of data characters (425) cannot be 1 more than a multiple of 4"
   },
   {
     "uri": "vmess://eyJhZGQiOiAiNjcuMjIwLjk1LjMiLCAiYWlkIjogIjAiLCAiYWxwbiI6ICIiLCAiZnAiOiAiIiwgImhvc3QiOiAiIiwgImlkIjogImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsICJpbnNlY3VyZSI6ICIw",
-    "error": "Error: Incorrect padding"
+    "error": "Error: Invalid base64-encoded string: number of data characters (389) cannot be 1 more than a multiple of 4"
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiI2Mi42MC4xNDYuODMiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6Ii8/VGVsZWdyYW0tLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQtLS1QTEFOQl9ORVQiLCJpZCI6IjJlNTYx",
+    "error": "ValueError: invalid VMess host/port"
   }
 ]
