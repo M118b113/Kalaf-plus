@@ -11,7 +11,7 @@ permissions:
   contents: write
 concurrency:
   group: subscription-collector
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -74,6 +74,7 @@ jobs:
             # from an older commit while a previous run published newer outputs.
             snapshot="$(mktemp -d)"
             cp -a sub/. "$snapshot"/
+            rm -f "$snapshot"/relay-* "$snapshot"/vmess-*.txt
 
             pushed=false
             for attempt in 1 2 3 4 5; do
@@ -81,8 +82,7 @@ jobs:
               # Start from the latest branch tip, preserving concurrent code/workflow edits.
               git reset --hard FETCH_HEAD
               # Replace the generated directory as a whole so removed country files stay removed.
-              rm -rf sub
-              mkdir -p sub
+              find sub -maxdepth 1 -type f ! -name "relay-*" -delete
               cp -a "$snapshot"/. sub/
               git add -A sub/
 
