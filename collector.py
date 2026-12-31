@@ -11,18 +11,9 @@ TG_SOURCES=["persianvpnhub","getthiskeynow","Outline_ir","SimChin_ir","kalafboos
 UNTESTED_TG_SOURCES={"kalafbooster"}
 SOURCES=[
  "https://raw.githubusercontent.com/mehrtat/vless-collector/main/sub.txt",
- "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/ss.txt",
+ "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vmess.txt",
  "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt",
- "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt",
- "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
- "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
- "https://raw.githubusercontent.com/Sword-Saint69/VPNS/main/vpn_checked/alive.txt",
- "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/all_servers.txt",
- "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_plain_full.txt",
- "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/Countrys/Germany.txt",
- "https://raw.githubusercontent.com/10ium/VpnClashFaCollector/main/sub/all/mixed.txt",
- "https://raw.githubusercontent.com/rekt0ro/ProxyRift/main/subscriptions/all.txt",
- "https://raw.githubusercontent.com/linspisokobhod/linspisokobhod.github.io/main/sub/ALL.txt"]
+ "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt"]
 # Both Germany and Turkey are eligible for tested subscriptions.
 FLAGS={"DE":"🇩🇪","TR":"🇹🇷"}
 PAGES=int(os.getenv("MAX_TELEGRAM_PAGES","50")); WORKERS=int(os.getenv("TCP_WORKERS","100"))
