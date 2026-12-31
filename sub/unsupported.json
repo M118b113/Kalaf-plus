@@ -32,10 +32,6 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
-    "error": "ValueError: invalid VLESS URI"
-  },
-  {
     "uri": "vless://a90c264d-3853-4eef-9a3d-628b2d02d15e.67.176.60:443?encryption=none&security=tls&sni=3-M19.SoUtH-afRIcA.CCwu.Cc&fp=chrome&type=ws&host=3-m19.south-afriCa.Ccwu.Cc&path=/CjBjB",
     "error": "ValueError: invalid VLESS URI"
   },
@@ -53,6 +49,10 @@
   },
   {
     "uri": "vless://b1380a29-dab5-4bb6-9fd5-0d76f9f5825d.21.75.149:8443?path=/melov2ray&security=tls&alpn=http/1.1,h2&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=ch1.melob",
+    "error": "ValueError: invalid VLESS URI"
+  },
+  {
+    "uri": "vless://09125e4c-0131-4c2f-a169-d9eb69b312f8.pat-law.com:8443?encryption=none&security=reality&type=tcp&headerType=none&flow=xtls-rprx-vision&sni=amp-api-edge.apps.apple.com&fp=fir",
     "error": "ValueError: invalid VLESS URI"
   },
   {
