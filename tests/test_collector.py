@@ -243,6 +243,35 @@ class SemanticDeduplicationTests(unittest.TestCase):
         self.assertEqual(duplicates, 0)
 
 
+class MainSubscriptionRankingTests(unittest.TestCase):
+    def make_node(self, node_id, latency):
+        return {"id": node_id, "xray_avg_ms": latency}
+
+    def test_only_50_fastest_verified_nodes_are_selected(self):
+        nodes = [self.make_node(f"node-{i:02d}", 1000 - i) for i in range(60)]
+        ranked = collector.rank_main_subscription(nodes)
+        self.assertEqual(len(ranked), 50)
+        self.assertEqual(ranked[0]["id"], "node-59")
+        self.assertEqual(ranked[-1]["id"], "node-10")
+
+    def test_nodes_without_measured_average_are_excluded(self):
+        nodes = [self.make_node("fast", 90), self.make_node("unknown", None),
+                 self.make_node("also-fast", 80)]
+        ranked = collector.rank_main_subscription(nodes)
+        self.assertEqual([node["id"] for node in ranked], ["also-fast", "fast"])
+
+    def test_equal_latencies_have_deterministic_order(self):
+        nodes = [self.make_node("z-node", 100), self.make_node("a-node", 100)]
+        ranked = collector.rank_main_subscription(nodes)
+        self.assertEqual([node["id"] for node in ranked], ["a-node", "z-node"])
+
+    def test_untested_nodes_are_not_added_to_ranked_main_subscription(self):
+        accepted = [self.make_node("tested", 120)]
+        untested = [self.make_node("untested", 1)]
+        ranked = collector.rank_main_subscription(accepted)
+        self.assertEqual([node["id"] for node in ranked], ["tested"])
+
+
 class CountryPolicyTests(unittest.TestCase):
     def test_primary_xray_policy_is_four_of_five(self):
         self.assertEqual(collector.TESTS, 5)
