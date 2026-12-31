@@ -1,6 +1,6 @@
 # ConfigsHUB-VLESS
 
-A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. The tested sources are filtered to Germany (DE) and Turkey (TR); @kalafbooster is explicitly appended to the final mixed subscription without connection or Xray checks.
+A subscription collector for VLESS and VMess. Sources: PersianVPNHub, @getthiskeynow, @Outline_ir, @SimChin_ir, and @kalafbooster public Telegram previews, plus the 13 configured public raw subscriptions. Tested sources are filtered to Germany (DE) and Turkey (TR). The main mixed subscription publishes only the 50 fastest Xray-verified configurations by average successful-probe latency; untested @kalafbooster entries are excluded.
 
 ## Additional subscriptions
 
@@ -20,16 +20,17 @@ The collector uses these direct feeds. Results are geolocated and grouped into G
 ## Telegram sources
 The collector fetches the public previews `https://t.me/s/persianvpnhub`, `https://t.me/s/getthiskeynow`, `https://t.me/s/Outline_ir`, `https://t.me/s/SimChin_ir`, and `https://t.me/s/kalafbooster` independently. Each channel uses the latest 50-page rolling window. Per-channel page/post/link counts are recorded in `sub/report.json`. If a channel has no parseable public posts, a source-specific warning is recorded; private or inaccessible channels are not bypassed.
 
-## Unverified final-subscription source
-`@kalafbooster` is a deliberate exception: parseable VLESS/VMess entries from its latest 50 public Telegram pages are appended to `sub/mix-all.txt` without TCP, GeoIP, or Xray checks and without the Germany country filter. They are still format-parsed and deduplicated against the rest of the final subscription; malformed or unsupported entries are not published. `sub/report.json` reports `unverified_source_configs`, `unverified_added_to_final`, and `final_subscription`. The split `vless-all` / `vmess-all` and country-specific outputs remain Xray-tested only.
+## Untested Telegram source
+`@kalafbooster` is still collected and syntax-parsed from its latest 50 public Telegram pages, but its entries are not eligible for `sub/mix-all.txt` because they have no TCP, GeoIP, or Xray measurements and therefore cannot be ranked by average latency. The report records these under `unverified_source_configs`; `unverified_added_to_final` is always zero for the ranked main subscription.
 
 ## All collected unique subscription
 `sub/all-unique.txt` is a Base64 subscription containing every parsed, semantically unique VLESS/VMess configuration collected from all configured Telegram and raw subscription sources. It is not limited by the Germany country filter or Xray acceptance; TCP/Xray-failed configurations are included. `sub/all-unique-plain.txt` contains the same entries as plain URI lines. Unsupported URI formats that cannot be parsed as VLESS/VMess are excluded and listed in `sub/unsupported.json`.
 
-## Checks
+## Checks and main-subscription ranking
 1. TCP connect (4s timeout, 100 workers).
 2. Primary-path Xray checks against https://www.instagram.com/ (8s each). The primary workflow uses 5 attempts with at least 4 successes. Xray is started once per node and reused for all probes.
-3. `vless-under-300ms.txt` contains accepted VLESS nodes whose mean successful end-to-end runner check is strictly below 300ms.
+3. `sub/mix-all.txt` and `sub/mix-all-plain.txt` contain at most 50 accepted, Xray-tested nodes, sorted by ascending `xray_avg_ms` (the mean latency of successful probes). Nodes without a measured average and untested-source entries are excluded. The report includes each node's `main_subscription_rank`, plus `main_subscription_limit` and `main_subscription_count`.
+4. `vless-under-300ms.txt` contains accepted VLESS nodes whose mean successful end-to-end runner check is strictly below 300ms.
 
 Remarks are replaced with country flags. Subscription files are Base64; matching `*-plain.txt` files are plain URI lists. `sub/report.json` records per-node TCP/Xray timings, HTTP statuses, errors, country, and acceptance reason.
 
