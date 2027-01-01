@@ -60,11 +60,11 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6K1N3dXdzN212UjRwYkE2alhRTUQyak5QZzBBOXhYL096dSthSFlUTWR2Zz0@51.44.165.15:443?type=tcp&headerType=none#🇫🇷 FR | 51.44.165.15",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@66.163.123.120:19999?type=tcp&headerType=none#🇺🇸 US | 66.163.123.120",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Y3JRL3UyeWhZT2Z0S3cxVzQxZG55NGxNRjJaaHNiMzFrQkszT2dhTkNkOD0@34.245.193.127:443?type=tcp&headerType=none#🇮🇪 IE | 34.245.193.127",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@89.222.112.206:19999?type=tcp&headerType=none#🇳🇱 NL | 89.222.112.206",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
