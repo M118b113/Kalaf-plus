@@ -60,10 +60,6 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@66.163.123.120:19999?type=tcp&headerType=none#🇺🇸 US | 66.163.123.120",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.184:8080?type=tcp&headerType=none#",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
