@@ -68,11 +68,23 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.205:8080?type=tcp&headerType=none#",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@38.68.134.139:19999?udp=1#United States 🇺🇸",
+    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.208:8080?note=--Telegram--@V2ray_official--#",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.202:8080?spx=%2F%3FTELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM#lrnbym",
+    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.205:8080?type=tcp&headerType=none#",
+    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtcG9seTEzMDU6azFkQk9tT0I0b3FpN1VtcDM3YTFiUQ==@82.38.31.189:8080?type=tcp&amp;security=none&amp;headerType=none#%40V2raysCollector%20%F0%9F%A5%B8",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -84,15 +96,11 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtcG9seTEzMDU6azFkQk9tT0I0b3FpN1VtcDM3YTFiUQ==@82.38.31.189:8080?type=tcp&amp;security=none&amp;headerType=none#%40V2raysCollector%20%F0%9F%A5%B8",
+    "uri": "ss://2022-blake3-aes-128-gcm:HvLz7u7X3yoo0F7w8JfFsQ==:m0wFc9UR+MwSL5CghQZIog==@51.75.118.79:20330?security=none&type=tcp#🇫🇷255136 | ⚡️Telegram = t.me/SOSkeyNET",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.208:8080?note=--Telegram--@V2ray_official--#",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0@35.176.243.183:443?type=tcp&headerType=none#@meliproxyy",
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6VkFxTEFXOWJoanZ0eDhDc2FMRk5YdWdUd0J5TGM5eXB5VnRJOFMvYmNwcz0@54.170.141.25:443?type=tcp&headerType=none#🇮🇪255066 | ⚡️Telegram = v2ray_co",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -100,19 +108,7 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6bVNXRmUrRVFaSFY2aG9pQUxFZUduLzhmQTNMV1B5LzNLYk9BZ0xaWXkxMD0@34.245.145.19:443?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6bmYvQU1scHNXQlFha0c2cForRERDNVhHNzlaeER3TXBzTjRXL3lvendLYz0@3.250.34.76:443?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpRQ1hEeHVEbFRUTUQ3anRnSFVqSW9q@193.29.139.168:8080?spx=/?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM#@B2Hub",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpRQ1hEeHVEbFRUTUQ3anRnSFVqSW9q@193.29.139.168:8080?type=tcp&headerType=none#@meliproxyy",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -128,7 +124,11 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@leviko-nl9355.shopingggg.ir:8080?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@G",
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@leviko-nl5524.shopingggg.ir:8080?spx=/?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELE",
+    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpydndENlNUNTZYMElxQ1Z4aW5ra3o3@54.36.209.221:22?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@Goz",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -136,47 +136,19 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@142.202.49.85:19999?udp=1#🇺🇸254662 | ⚡️Telegram = t.me/SOSkeyNET",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0.111.36.9:19999#kurdconfig",
+    "error": "Error: Only base64 data is allowed"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@162.251.60.93:19999?udp=1#🇺🇸254707 | ⚡️Telegram = t.me/SOSkeyNET",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0.152.149.173:19999#kurdconfig",
+    "error": "Error: Only base64 data is allowed"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@162.251.61.199:19999?udp=1#🇺🇸254708 | ⚡️Telegram = t.me/SOSkeyNET",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@167.88.61.58:19999?udp=1#🇺🇸254679 | ⚡️Telegram = t.me/SOSkeyNET",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@38.99.82.48:19999?udp=1#@VPsave",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@40.160.12.168:19999?udp=1#@VPsave",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@134.195.199.25:19999?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.134:19999?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@154.47.19.45:19999?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@#🌍255144 | ⚡️Telegram = t.me/SOSkeyNET",
+    "error": "ValueError: invalid Shadowsocks endpoint"
   },
   {
     "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@162.251.61.222:19999?udp=1#@VPsave",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@172.111.36.156:19999?type=tcp&headerType=none#@meliproxyy",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -184,23 +156,7 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@193.108.118.102:19999?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@198.244.167.90:19999?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@198.244.178.94:19999?type=tcp&headerType=none#@meliproxyy",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@198.244.202.121:19999?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAza",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@198.244.213.46:19999?type=tcp&headerType=none#@meliproxyy",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@198.244.213.46:19999?spx=/?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--T",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -208,11 +164,11 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@23.166.88.207:19999?type=tcp&headerType=none#@meliproxyy",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@38.109.228.76:19999?type=tcp&headerType=none#🇫🇷255065 | ⚡️Telegram = v2ray_configs_pools",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@38.64.138.199:19999?type=tcp&headerType=none#@meliproxyy",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@38.83.114.26:19999?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -224,11 +180,11 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@57.128.184.79:19999?type=tcp&headerType=none#@meliproxyy",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@67.220.71.29:19999?type=tcp&headerType=none#𝗧𝗲𝗹: @𝗩𝗮𝗹𝗶𝗰𝗼𝗻𝗳𝗶𝗴𝟳",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@67.220.71.29:19999?type=tcp&headerType=none#𝗧𝗲𝗹: @𝗩𝗮𝗹𝗶𝗰𝗼𝗻𝗳𝗶𝗴𝟳",
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@67.220.95.27:19999?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
@@ -236,15 +192,19 @@
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@89.222.112.194:19999?spx=/?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--T",
+    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+  },
+  {
     "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@95.155.131.99:19999?type=tcp&headerType=none#𝗧𝗲𝗹: @𝗩𝗮𝗹𝗶𝗰𝗼𝗻𝗳𝗶𝗴𝟵",
     "error": "ValueError: unsupported Shadowsocks transport or plugin"
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@95.177.109.35:19999?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,",
-    "error": "ValueError: unsupported Shadowsocks transport or plugin"
+    "uri": "ss://eyJhZGQiOiJ3d3cuZ3B0Y2xvdWRhaS5jb20iLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZTcwYTViNzAtZjYzYy00NDUwLWFmOGItOTQ5OTBjZGY4MGMwIiwiaW5zZWN1cmUiOiIwIiwibmV0Ijo",
+    "error": "ValueError: invalid Shadowsocks credentials"
   },
   {
-    "uri": "ss://eyJhZGQiOiJ3d3cuZ3B0Y2xvdWRhaS5jb20iLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZTcwYTViNzAtZjYzYy00NDUwLWFmOGItOTQ5OTBjZGY4MGMwIiwiaW5zZWN1cmUiOiIwIiwibmV0Ijo",
+    "uri": "ss://eyJhZGQiOiJpcmFuMi5zd2VldGllcGFuZWwuaXIiLCJhaWQiOiIwIiwiaWQiOiIxZTgyNGQ3OC1lZjgzLTQwYjktOWE3NC03Y2UwMzg2MTQ2NGYiLCJuZXQiOiJ0Y3AiLCJwb3J0Ijo1MzczLCJwcyI6IlZNRVNTIHwgMzc0bXMgfCB",
     "error": "ValueError: invalid Shadowsocks credentials"
   },
   {
